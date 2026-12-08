@@ -3,7 +3,6 @@
 import { ArrowLeft, ArrowRight, Check } from "@untitledui/icons";
 import { useState } from "react";
 import type { EventWithTickets } from "@/lib/events/types";
-import { useStore, withStats } from "@/lib/store";
 import { Card, CardBody, CardHeader } from "@/vendor/untitledui/application/card";
 import { Badge } from "@/vendor/untitledui/base/badge";
 import { Button } from "@/vendor/untitledui/base/button";
@@ -15,9 +14,7 @@ import { JourneyMap } from "./journey-map";
 import { useJourneySteps } from "./journey-steps";
 
 /** Dashboard body: event picker, 3D journey map, step trail and details of the selected step. */
-export function EventJourney({ events: saved, canEdit }: { events: EventWithTickets[]; canEdit: boolean }) {
-  const store = useStore();
-  const events = saved.map((e) => ({ ...e, event: withStats(e.event, store) }));
+export function EventJourney({ events, canEdit }: { events: EventWithTickets[]; canEdit: boolean }) {
   const [eventId, setEventId] = useState<string>();
   const [picked, setPicked] = useState<number>();
   const chosen = events.find((e) => e.event.id === eventId) ?? events[0];

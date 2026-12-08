@@ -32,5 +32,5 @@ export function readGuestCsv(text: string, tickets: { id: string; name: string }
   });
   if (wrong.length === 0) return { ok: true, rows };
   const listed = wrong.slice(0, 10).join(", ") + (wrong.length > 10 ? ` and ${wrong.length - 10} more` : "");
-  return { ok: false, error: `Nothing was imported. Check rows ${listed}: each needs a name, a valid email and one of this event's ticket names.` };
+  return { ok: false, error: `Nothing was imported. Check ${wrong.length === 1 ? "row" : "rows"} ${listed}: each needs a name, a valid email and one of this event's ticket names.` };
 }

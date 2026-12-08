@@ -38,7 +38,7 @@ export async function bookTickets(slug: string, _: FormState, formData: FormData
   if (!result.ok) return { error: bookingMessage(result.error), values };
 
   const sent = await emailTicket(input.data.email, link.token);
-  revalidatePath("/", "layout");
+  revalidatePath(`/e/${slug}`);
   redirect(`/t/${link.token}?new=${sent ? "sent" : "unsent"}`);
 }
 

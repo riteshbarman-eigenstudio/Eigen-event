@@ -1,6 +1,7 @@
 // Booking, guest list and door. As in lib/events/service.ts, each function takes the database
 // client of whoever is asking; the database functions check what that caller may do.
 import type { Db } from "@/lib/events/service";
+import { allRows } from "@/lib/utils/all-rows";
 import type { Booking } from "@/schemas/registration";
 import type { GuestRow } from "./import";
 import type { CheckInResult, Guest, GuestTicket, OrderSummary, Payment } from "./types";
@@ -67,8 +68,7 @@ export async function getTicket(db: Db, token: string): Promise<GuestTicket | nu
 }
 
 export async function listGuests(db: Db, eventId: string): Promise<Guest[]> {
-  const { data, error } = await db.rpc("event_guests", { target_event: eventId });
-  if (error) throw new Error(error.message);
+  const data = await allRows((from, to) => db.rpc("event_guests", { target_event: eventId }).range(from, to));
   return data.map((g) => ({
     id: g.attendee_id,
     orderId: g.order_id,
@@ -87,12 +87,15 @@ export async function listGuests(db: Db, eventId: string): Promise<Guest[]> {
 
 /** Empty for roles that may not see money: row-level security returns no rows. */
 export async function listOrders(db: Db, eventId: string): Promise<OrderSummary[]> {
-  const { data, error } = await db
-    .from("orders")
-    .select("id, buyer_name, buyer_email, total_minor, currency, payment, status, source, created_at, attendees(position, ticket_types(name))")
-    .eq("event_id", eventId)
-    .order("created_at", { ascending: false });
-  if (error) throw new Error(error.message);
+  const data = await allRows((from, to) =>
+    db
+      .from("orders")
+      .select("id, buyer_name, buyer_email, total_minor, currency, payment, status, source, created_at, attendees(position, ticket_types(name))")
+      .eq("event_id", eventId)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
   return data.map((order) => {
     const perTicket = new Map<string, number>();
     for (const a of [...order.attendees].sort((x, y) => x.position - y.position)) {

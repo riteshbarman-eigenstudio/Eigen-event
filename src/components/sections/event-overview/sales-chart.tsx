@@ -1,11 +1,6 @@
-"use client";
-
 import { Card, CardBody, CardHeader } from "@/vendor/untitledui/application/card";
-import { useEvent } from "@/context/event-context";
-import { useWeeklyRegistrations } from "@/lib/store";
 
-export function SalesChart() {
-  const salesByWeek = useWeeklyRegistrations(useEvent());
+export function SalesChart({ weekly: salesByWeek }: { weekly: number[] }) {
   const max = Math.max(1, ...salesByWeek);
   return (
     <Card>

@@ -1,6 +1,6 @@
 "use client";
 
-// The seven stages of an event, with completion derived from the event and the demo store.
+// The seven stages of an event, with completion derived from the event (announcements are still a browser demo).
 import { useEventEmails } from "@/lib/store";
 import { formatNumber } from "@/lib/utils/format";
 import type { EventItem } from "@/types";

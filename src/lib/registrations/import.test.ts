@@ -23,6 +23,10 @@ describe("readGuestCsv", () => {
     expect(result).toEqual({ ok: false, error: expect.stringContaining("rows 3, 4, 5, 6") });
   });
 
+  it("says row, not rows, when only one is wrong", () => {
+    expect(readGuestCsv("name,email\nAsha,nope", [tickets[0]])).toEqual({ ok: false, error: expect.stringContaining("Check row 2:") });
+  });
+
   it("refuses a file without the needed columns, with no rows, or with too many", () => {
     expect(readGuestCsv("who,mail\nAsha,a@example.com", tickets).ok).toBe(false);
     expect(readGuestCsv("name,email\n", tickets).ok).toBe(false);

@@ -1,8 +1,7 @@
-// Demo data. Replaced by database queries in src/lib/db once the backend lands.
+// Sample data for screens that have no backend yet.
 import type {
   Campaign,
   Integration,
-  Order,
   PromoCode,
   TicketType,
   TrafficSource,
@@ -19,14 +18,6 @@ export const promoCodes: PromoCode[] = [
   { code: "EARLYBIRD", discount: "20% off", used: 212, limit: 300, active: true },
   { code: "SPEAKER100", discount: "100% off", used: 24, limit: 30, active: true },
   { code: "PARTNER15", discount: "₹15 off", used: 41, limit: 100, active: false },
-];
-
-export const orders: Order[] = [
-  { id: "#1042", buyer: "Asha Rao", email: "asha@brightlabs.example", items: "1 x General admission", total: 49, status: "paid", date: "22 Nov 2026" },
-  { id: "#1041", buyer: "Marco Silva", email: "marco@nova.example", items: "1 x VIP, all access", total: 399, status: "paid", date: "22 Nov 2026" },
-  { id: "#1040", buyer: "Lin Zhou", email: "lin@orbit.example", items: "2 x Workshop pass", total: 258, status: "pending", date: "21 Nov 2026" },
-  { id: "#1039", buyer: "Tara Nair", email: "tara@pixel.example", items: "1 x General admission", total: 49, status: "refunded", date: "20 Nov 2026" },
-  { id: "#1038", buyer: "Dev Patel", email: "dev@stack.example", items: "3 x General admission", total: 147, status: "paid", date: "19 Nov 2026" },
 ];
 
 export const campaigns: Campaign[] = [

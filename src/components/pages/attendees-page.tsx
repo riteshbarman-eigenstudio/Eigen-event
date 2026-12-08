@@ -1,16 +1,12 @@
-"use client";
-
 import { PageHeader } from "@/components/layout/page-header";
 import { AttendeeTable } from "@/components/sections/attendees/attendee-table";
-import { useEvent } from "@/context/event-context";
-import { useEventAttendees } from "@/lib/store";
+import type { Guest } from "@/lib/registrations/types";
 
-export function AttendeesPage() {
-  const event = useEvent();
+export function AttendeesPage({ guests }: { guests: Guest[] }) {
   return (
     <>
-      <PageHeader title="Attendees" description="Everyone registered for this event. Saved in this browser only until online registration opens." />
-      <AttendeeTable attendees={useEventAttendees(event)} />
+      <PageHeader title="Attendees" description="Everyone with a ticket for this event." />
+      <AttendeeTable guests={guests} />
     </>
   );
 }
