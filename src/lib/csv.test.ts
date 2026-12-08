@@ -7,6 +7,18 @@ describe("toCsv", () => {
   });
 });
 
+describe("toCsv safety", () => {
+  it("neutralises text a spreadsheet would run as a formula", () => {
+    for (const text of ["=1+1", "+44 20", "-2", "@SUM(A1)", "\t=1", "\r=1"]) {
+      expect(parseCsv(toCsv(["a"], [[text]]))[1][0]).toBe(`'${text}`);
+    }
+  });
+
+  it("leaves numbers and ordinary text alone", () => {
+    expect(toCsv(["a", "b"], [[-5, "Asha = Rao"]])).toBe("a,b\r\n-5,Asha = Rao");
+  });
+});
+
 describe("parseCsv", () => {
   it("reads back what toCsv writes", () => {
     const rows = [["Rao, Asha", 'The "Lab"', "two\nlines"]];
@@ -24,5 +36,4 @@ describe("parseCsv", () => {
     expect(parseCsv("")).toEqual([]);
   });
 
-  it.todo("neutralises cells that a spreadsheet would run as a formula (=, +, -, @) on export");
 });
