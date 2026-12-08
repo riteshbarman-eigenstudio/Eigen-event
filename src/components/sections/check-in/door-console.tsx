@@ -81,7 +81,7 @@ export function DoorConsole({ guests }: { guests: Guest[] }) {
               <div aria-live="assertive">
                 {view && (
                   <div className={`flex flex-col gap-1 rounded-md px-4 py-3 ${tones[view.tone]}`}>
-                    <p className="text-lg font-semibold break-words">{view.title}</p>
+                    <p className="text-h3 font-semibold break-words">{view.title}</p>
                     <p className="text-sm break-words">{view.detail}</p>
                   </div>
                 )}
