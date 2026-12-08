@@ -1,6 +1,6 @@
 # Eigen Event: product requirements (backend phase)
 
-Status: **Phase 1 built and tested locally (8 Dec 2026). Not deployed.** Product scope and long-term plan are in [docs/PLAN.md](docs/PLAN.md). This document covers the next stage: turning the browser-only demo into a working app.
+Status: **Phases 1 and 2 built and tested locally (8 Dec 2026). Not deployed.** Product scope and long-term plan are in [docs/PLAN.md](docs/PLAN.md). This document covers the next stage: turning the browser-only demo into a working app.
 
 ## Goal
 
@@ -33,6 +33,8 @@ An organiser creates an event, publishes it, and a guest on another device opens
 Money is stored as integers. Times are stored in UTC.
 
 ## API (draft)
+
+Phases 1 and 2 use server components and server actions instead of these endpoints. Logic is in `src/lib/`.
 
 | Endpoint | Who |
 |---|---|
@@ -71,14 +73,16 @@ Money is stored as integers. Times are stored in UTC.
 - [x] Schema, migrations, seed data, test database
 - [x] Login, organisations, roles, team invites
 
-Phase 1 created `profiles`, `organizations`, `memberships`, `invitations`, `events` and `ticket_types`. Order, attendee, check-in and campaign tables come with Phase 3. One account belongs to one organisation. Event permissions are enforced in the database but have no screens until Phase 2.
+Phase 1 created `profiles`, `organizations`, `memberships`, `invitations`, `events` and `ticket_types`. Order, attendee, check-in and campaign tables come with Phase 3. One account belongs to one organisation. Event permissions are enforced in the database.
 
 **Before deploying:** create a hosted Supabase project, set the two environment variables, push the migrations (never the seed), copy the email templates, set the site address and connect an email sender.
 
 **Phase 2: events people can share**
-- [ ] Save and edit events, including end time, category, language, tags, description, thumbnail
-- [ ] Server-rendered public page; enforce visibility
-- [ ] Per-event Open Graph tags; LinkedIn, WhatsApp and Facebook share links
+- [x] Save and edit events, including end time, category, language, tags, description, thumbnail
+- [x] Server-rendered public page; enforce visibility
+- [x] Per-event Open Graph tags; LinkedIn, WhatsApp and Facebook share links
+
+The public page shows tickets and prices with "Registration opening soon". "Private" means signed-in members of the organisation only; there is no guest invite list. Events cannot be deleted yet. An event image is visible to anyone who has its address, even while the event is a draft. Share previews on social networks work only once the site is deployed.
 
 **Phase 3: registration and the door**
 - [ ] Registrations with capacity limits, ticket emails
@@ -91,16 +95,15 @@ Phase 1 created `profiles`, `organizations`, `memberships`, `invitations`, `even
 
 **Later:** exhibitors, gallery, discussion, networking, multiple languages.
 
-## Today's gaps
+## Open gaps
 
-Found by reading the code on 8 Dec 2026:
+As of 8 Dec 2026:
 
-- Event data is stored in one browser, so a shared event link does not open elsewhere, and every account on that browser sees the same events.
-- "Save changes" in event settings does nothing.
-- Visibility is chosen but never enforced.
-- Paid tickets are registered without payment.
-- The registration function does not check quantity, capacity or event status.
+- Registrations, imported attendees and sent emails are still stored in one browser.
+- The public page does not take registrations.
+- The browser-only registration function does not check quantity, capacity or event status.
 - Check-ins are not saved, and nothing marks an event ended.
 - Integration buttons do nothing.
-- Traffic sources are sample data.
+- Traffic sources on Analytics are sample data.
 - CSV export does not neutralise spreadsheet formulas.
+- Server actions have no tests of their own; the services and database rules under them do.
