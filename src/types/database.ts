@@ -23,7 +23,71 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "events": {
+            "attendees": {
+                  Row: {
+                    "code": string,"company": string,"created_at": string,"email": string,"event_id": string,"id": string,"name": string,"order_id": string,"position": number,"price_minor": number,"ticket_type_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code"?: string,"company"?: string,"created_at"?: string,"email": string,"event_id": string,"id"?: string,"name": string,"order_id": string,"position"?: number,"price_minor": number,"ticket_type_id": string
+                  }
+                  Update: {
+                    "code"?: string,"company"?: string,"created_at"?: string,"email"?: string,"event_id"?: string,"id"?: string,"name"?: string,"order_id"?: string,"position"?: number,"price_minor"?: number,"ticket_type_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendees_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendees_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendees_ticket_type_id_fkey"
+      columns: ["ticket_type_id"]
+isOneToOne: false
+      referencedRelation: "ticket_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"check_ins": {
+                  Row: {
+                    "attendee_id": string,"checked_in_at": string,"checked_in_by": string | null,"event_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attendee_id": string,"checked_in_at"?: string,"checked_in_by"?: string | null,"event_id": string
+                  }
+                  Update: {
+                    "attendee_id"?: string,"checked_in_at"?: string,"checked_in_by"?: string | null,"event_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "check_ins_attendee_id_fkey"
+      columns: ["attendee_id"]
+isOneToOne: true
+      referencedRelation: "attendees"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "check_ins_checked_in_by_fkey"
+      columns: ["checked_in_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "check_ins_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"events": {
                   Row: {
                     "capacity": number,"category": string | null,"created_at": string,"description": string,"ends_at": string,"format": Database["public"]['Enums']["event_format"],"id": string,"language": string,"name": string,"organization_id": string,"slug": string,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"summary": string,"tags": (string)[],"thumbnail_path": string | null,"timezone": string,"updated_at": string,"venue": string,"visibility": Database["public"]['Enums']["event_visibility"]
                   }
@@ -95,6 +159,32 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"orders": {
+                  Row: {
+                    "buyer_email": string,"buyer_name": string,"cancelled_at": string | null,"client_hash": string | null,"created_at": string,"currency": string,"event_id": string,"id": string,"paid_at": string | null,"paid_by": string | null,"payment": Database["public"]['Enums']["payment_state"],"source": string,"status": Database["public"]['Enums']["order_status"],"token_hash": string | null,"total_minor": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "buyer_email": string,"buyer_name": string,"cancelled_at"?: string | null,"client_hash"?: string | null,"created_at"?: string,"currency": string,"event_id": string,"id"?: string,"paid_at"?: string | null,"paid_by"?: string | null,"payment": Database["public"]['Enums']["payment_state"],"source": string,"status"?: Database["public"]['Enums']["order_status"],"token_hash"?: string | null,"total_minor": number
+                  }
+                  Update: {
+                    "buyer_email"?: string,"buyer_name"?: string,"cancelled_at"?: string | null,"client_hash"?: string | null,"created_at"?: string,"currency"?: string,"event_id"?: string,"id"?: string,"paid_at"?: string | null,"paid_by"?: string | null,"payment"?: Database["public"]['Enums']["payment_state"],"source"?: string,"status"?: Database["public"]['Enums']["order_status"],"token_hash"?: string | null,"total_minor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "orders_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_paid_by_fkey"
+      columns: ["paid_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"organizations": {
                   Row: {
                     "contact_email": string | null,"created_at": string,"currency": string,"id": string,"name": string
@@ -152,23 +242,51 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "token": string }; Returns: string
                            },
+"cancel_order":
+{ Args: { "target_order": string }; Returns: undefined
+                           },
+"check_in":
+{ Args: { "allow_unpaid"?: boolean,"guest"?: string,"target_event": string,"ticket_code"?: string }; Returns: Json
+                           },
 "create_event":
 { Args: { "details": Json,"org": string,"publish": boolean,"ticket": Json }; Returns: string
                            },
 "create_organization":
 { Args: { "org_name": string }; Returns: string
                            },
+"event_guests":
+{ Args: { "target_event": string }; Returns: {
+              "attendee_id": string,"checked_in_at": string,"company": string,"created_at": string,"currency": string,"due_minor": number,"email": string,"name": string,"order_id": string,"payment": Database["public"]['Enums']["payment_state"],"source": string,"ticket": string
+            }[]
+                           },
+"event_stats":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "checked_in": number,"collected_minor": number,"due_minor": number,"event_id": string,"registered": number,"tickets": Json
+            }[]
+                           },
 "get_public_event":
 { Args: { "event_slug": string }; Returns: Json
+                           },
+"get_ticket":
+{ Args: { "token": string }; Returns: Json
+                           },
+"import_attendees":
+{ Args: { "rows": Json,"target_event": string }; Returns: number
                            },
 "list_public_events":
 { Args: Record<PropertyKey, never>; Returns: {
               "slug": string,"updated_at": string
             }[]
+                           },
+"register_for_event":
+{ Args: { "buyer_email": string,"buyer_name": string,"client_hash": string,"event_slug": string,"items": Json,"token_hash": string }; Returns: Json
+                           },
+"set_paid":
+{ Args: { "paid": boolean,"target_order": string }; Returns: undefined
                            }
           }
           Enums: {
-            "event_format": "in-person"|"virtual"|"hybrid","event_status": "draft"|"on-sale"|"live"|"ended","event_visibility": "public"|"unlisted"|"private","org_role": "owner"|"manager"|"finance"|"door_staff"|"volunteer"
+            "event_format": "in-person"|"virtual"|"hybrid","event_status": "draft"|"on-sale"|"live"|"ended","event_visibility": "public"|"unlisted"|"private","order_status": "confirmed"|"cancelled","org_role": "owner"|"manager"|"finance"|"door_staff"|"volunteer","payment_state": "free"|"due"|"paid"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -288,7 +406,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "event_format": ["in-person", "virtual", "hybrid"],"event_status": ["draft", "on-sale", "live", "ended"],"event_visibility": ["public", "unlisted", "private"],"org_role": ["owner", "manager", "finance", "door_staff", "volunteer"]
+            "event_format": ["in-person", "virtual", "hybrid"],"event_status": ["draft", "on-sale", "live", "ended"],"event_visibility": ["public", "unlisted", "private"],"order_status": ["confirmed", "cancelled"],"org_role": ["owner", "manager", "finance", "door_staff", "volunteer"],"payment_state": ["free", "due", "paid"]
           }
         }
 } as const
