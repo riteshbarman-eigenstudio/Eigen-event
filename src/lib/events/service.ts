@@ -7,7 +7,7 @@ import { detectImage, maxImageBytes } from "./image";
 import type { EventWithTickets, StoredEvent, StoredTicket } from "./types";
 
 export type Db = SupabaseClient<Database>;
-export type EventError = "slug_taken" | "not_allowed" | "needs_ticket" | "bad_image" | "too_large" | "failed";
+export type EventError = "slug_taken" | "not_allowed" | "needs_ticket" | "below_booked" | "ticket_in_use" | "bad_image" | "too_large" | "failed";
 export type Result<T = null> = { ok: true; data: T } | { ok: false; error: EventError };
 
 type EventRow = Database["public"]["Tables"]["events"]["Row"];
@@ -20,6 +20,9 @@ function errorOf(error: { code?: string; message: string }): EventError {
   if (error.code === "23505") return "slug_taken";
   if (error.code === "42501") return "not_allowed";
   if (error.message.includes("needs_ticket")) return "needs_ticket";
+  if (error.message.includes("below_booked")) return "below_booked";
+  // A foreign key: bookings still point at the ticket type.
+  if (error.code === "23503") return "ticket_in_use";
   return "failed";
 }
 
@@ -36,7 +39,20 @@ const iso = (value: string) => new Date(value).toISOString();
 
 type EventFields = Omit<EventRow, "organization_id" | "created_at" | "updated_at" | "capacity">;
 
-function toEvent(db: Db, row: EventFields, capacity: number): StoredEvent {
+interface Stats {
+  registered: number;
+  checked_in: number;
+  collected_minor: number | null;
+  due_minor: number | null;
+  tickets: Record<string, number>;
+}
+
+/** A published event whose end time has passed counts as ended; no job needs to change it. */
+function statusOf(row: Pick<EventRow, "status" | "ends_at">): StoredEvent["status"] {
+  return row.status !== "draft" && new Date(row.ends_at) <= new Date() ? "ended" : row.status;
+}
+
+function toEvent(db: Db, row: EventFields, capacity: number, stats?: Stats): StoredEvent {
   return {
     id: row.id,
     slug: row.slug,
@@ -52,47 +68,60 @@ function toEvent(db: Db, row: EventFields, capacity: number): StoredEvent {
     startsAt: iso(row.starts_at),
     endsAt: iso(row.ends_at),
     timezone: row.timezone,
-    status: row.status,
+    status: statusOf(row),
     visibility: row.visibility,
     capacity,
-    // Registrations are not in the database until Phase 3.
-    registered: 0,
-    revenue: 0,
-    checkedIn: 0,
+    registered: stats?.registered ?? 0,
+    checkedIn: stats?.checked_in ?? 0,
+    // Null for roles that may not see money.
+    revenue: (stats?.collected_minor ?? 0) / 100,
+    due: (stats?.due_minor ?? 0) / 100,
   };
 }
 
-function toTicket(row: Pick<TicketRow, "id" | "name" | "price_minor" | "currency"> & { quantity?: number }): StoredTicket {
+type TicketFields = Pick<TicketRow, "id" | "name" | "price_minor" | "currency"> & { quantity?: number; left?: number };
+
+function toTicket(row: TicketFields, sold = 0): StoredTicket {
+  const total = row.quantity ?? row.left ?? 0;
+  const full = row.left !== undefined ? row.left <= 0 : row.quantity !== undefined && sold >= row.quantity;
   return {
     id: row.id,
     name: row.name,
     kind: row.price_minor > 0 ? "paid" : "free",
     price: row.price_minor / 100,
     currency: row.currency,
-    total: row.quantity ?? 0,
-    sold: 0,
-    status: "on-sale",
+    total,
+    sold,
+    status: full ? "sold-out" : "on-sale",
     waitlist: 0,
+    left: row.left,
   };
 }
 
-const withTickets = (db: Db, row: EventRow & { ticket_types: TicketRow[] }): EventWithTickets => ({
-  event: toEvent(db, row, row.capacity),
-  tickets: [...row.ticket_types].sort((a, b) => a.created_at.localeCompare(b.created_at)).map(toTicket),
+const withTickets = (db: Db, row: EventRow & { ticket_types: TicketRow[] }, stats?: Stats): EventWithTickets => ({
+  event: toEvent(db, row, row.capacity, stats),
+  tickets: [...row.ticket_types].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((t) => toTicket(t, stats?.tickets[t.id])),
 });
+
+/** Booking counts for every event of the caller's organisation, by event id. */
+async function eventStats(db: Db) {
+  const { data, error } = await db.rpc("event_stats");
+  if (error) throw new Error(error.message);
+  return new Map(data.map((s) => [s.event_id, s as unknown as Stats]));
+}
 
 /** Events of the caller's organisation, soonest first. */
 export async function listEvents(db: Db): Promise<EventWithTickets[]> {
-  const { data, error } = await db.from("events").select("*, ticket_types(*)").order("starts_at");
+  const [{ data, error }, stats] = await Promise.all([db.from("events").select("*, ticket_types(*)").order("starts_at"), eventStats(db)]);
   if (error) throw new Error(error.message);
-  return data.map((row) => withTickets(db, row));
+  return data.map((row) => withTickets(db, row, stats.get(row.id)));
 }
 
 async function findEvent(db: Db, column: "id" | "slug", value: string) {
   const { data, error } = await db.from("events").select("*, ticket_types(*)").eq(column, value).maybeSingle();
   // 22P02: the value is not an id at all, such as an old demo link.
   if (error && error.code !== "22P02") throw new Error(error.message);
-  return data ? withTickets(db, data) : null;
+  return data ? withTickets(db, data, (await eventStats(db)).get(data.id)) : null;
 }
 
 export const getEvent = (db: Db, id: string) => findEvent(db, "id", id);
@@ -179,7 +208,7 @@ export async function removeThumbnail(db: Db, eventId: string): Promise<Result> 
   return saved;
 }
 
-type PublicRow = Omit<EventFields, never> & { organizer: string; tickets: Pick<TicketRow, "id" | "name" | "price_minor" | "currency">[] };
+type PublicRow = EventFields & { organizer: string; registration_open: boolean; tickets: TicketFields[] };
 
 /** A published public or unlisted event, as anyone may see it. */
 export async function getPublicEvent(db: Db, slug: string) {
@@ -187,7 +216,7 @@ export async function getPublicEvent(db: Db, slug: string) {
   if (error) throw new Error(error.message);
   if (!data) return null;
   const row = data as unknown as PublicRow;
-  return { organizer: row.organizer, event: toEvent(db, row, 0), tickets: row.tickets.map(toTicket) };
+  return { organizer: row.organizer, registrationOpen: row.registration_open, event: toEvent(db, row, 0), tickets: row.tickets.map((t) => toTicket(t)) };
 }
 
 export async function listPublicEvents(db: Db) {

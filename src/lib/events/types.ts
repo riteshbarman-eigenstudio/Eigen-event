@@ -10,10 +10,14 @@ export interface StoredEvent extends EventItem {
   language: string;
   tags: string[];
   thumbnailUrl: string | null;
+  /** Money booked but not yet collected. `revenue` is what has been collected. */
+  due: number;
 }
 
 export interface StoredTicket extends TicketType {
   currency: string;
+  /** Places left, on the public page only. */
+  left?: number;
 }
 
 export interface EventWithTickets {
