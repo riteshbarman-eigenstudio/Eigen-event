@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useEvent } from "@/context/event-context";
 import { downloadFile } from "@/lib/csv";
 import { emailTemplates, renderEmailHtml } from "@/lib/email-template";
+import { formatEventDate } from "@/lib/events/time";
 import { sendEmail, useEventAttendees } from "@/lib/store";
 import { Button } from "@/vendor/untitledui/base/button";
 import { Input } from "@/vendor/untitledui/base/input";
@@ -30,8 +31,8 @@ export function EmailComposer({ onSent }: { onSent: () => void }) {
   const eventUrl = typeof window === "undefined" ? `/e/${event.slug}` : `${window.location.origin}/e/${event.slug}`;
   const html = renderEmailHtml({
     eventName: event.name,
-    eventDate: new Date(event.startsAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
-    eventCity: event.city,
+    eventDate: formatEventDate(event.startsAt, event.timezone),
+    eventCity: event.city || "Online",
     heading,
     message,
     ctaLabel,

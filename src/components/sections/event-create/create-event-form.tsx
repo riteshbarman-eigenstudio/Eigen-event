@@ -1,41 +1,37 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { startTransition, useActionState, useState } from "react";
+import { FormMessage } from "@/components/sections/shared/form-message";
+import { createEvent } from "@/lib/events/actions";
+import { categories, formats, languages, timeZones, toOptions, visibilities } from "@/lib/events/options";
+import { slugify } from "@/lib/events/slug";
+import { fieldsOfStep, stepWithError } from "@/lib/events/wizard";
+import type { FormState } from "@/lib/auth/form-state";
+import { siteUrl } from "@/lib/site";
+import { createEventSchema } from "@/schemas/event";
+import { Card, CardBody, CardHeader } from "@/vendor/untitledui/application/card";
 import { Button } from "@/vendor/untitledui/base/button";
 import { Input } from "@/vendor/untitledui/base/input";
 import { Select } from "@/vendor/untitledui/base/select";
 import { Textarea } from "@/vendor/untitledui/base/textarea";
-import { Card, CardBody, CardHeader } from "@/vendor/untitledui/application/card";
 import { cx } from "@/vendor/untitledui/utils/cx";
-import { createEvent, slugTaken, type NewEventInput } from "@/lib/store";
 
 const steps = ["Basics", "Format", "Tickets", "Publish"];
 
-interface Form {
-  name: string;
-  tagline: string;
-  date: string;
-  time: string;
-  timezone: string;
-  format: NewEventInput["format"];
-  city: string;
-  capacity: string;
-  ticketName: string;
-  price: string;
-  quantity: string;
-  slug: string;
-  visibility: NewEventInput["visibility"];
-}
-
-const initial: Form = {
+const initial = {
   name: "",
-  tagline: "",
+  summary: "",
+  category: "",
+  language: "en",
+  tags: "",
   date: "",
   time: "09:00",
+  endDate: "",
+  endTime: "17:00",
   timezone: "Asia/Kolkata",
   format: "in-person",
-  city: "",
+  venue: "",
   capacity: "",
   ticketName: "General admission",
   price: "",
@@ -43,79 +39,69 @@ const initial: Form = {
   slug: "",
   visibility: "public",
 };
+type Field = keyof typeof initial;
 
-function slugify(v: string) {
-  return v
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+/** The same rules the server applies, so mistakes show before the last step. */
+function check(values: Record<string, string>) {
+  const result = createEventSchema.safeParse({ ...values, publish: "false" });
+  const errors: Record<string, string> = {};
+  if (!result.success) for (const issue of result.error.issues) errors[String(issue.path[0])] ??= issue.message;
+  return errors;
 }
 
 export function CreateEventForm() {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [f, setF] = useState<Form>(initial);
-  const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
+  const [f, setF] = useState(initial);
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const [state, dispatch, pending] = useActionState(createEvent, {} as FormState);
+  const [seen, setSeen] = useState(state);
   const last = step === steps.length - 1;
 
-  const set = <K extends keyof Form>(key: K, value: Form[K]) => {
-    setF((p) => ({ ...p, [key]: value }));
-    setErrors((e) => ({ ...e, [key]: undefined }));
-  };
-  const bind = (key: keyof Form) => ({
+  // Show what the server rejected, on the step that holds it.
+  if (state !== seen) {
+    setSeen(state);
+    setErrors(state.fieldErrors ?? {});
+    const wrong = stepWithError(state.fieldErrors);
+    if (wrong >= 0) setStep(wrong);
+  }
+
+  const bind = (key: Field) => ({
     name: key,
     value: f[key],
     error: errors[key],
-    onChange: (e: { target: { value: string } }) => set(key, e.target.value as never),
+    onChange: (e: { target: { value: string } }) => {
+      const value = e.target.value;
+      setF((p) => ({ ...p, [key]: value, ...(key === "date" && (!p.endDate || p.endDate < value) ? { endDate: value } : {}) }));
+      setErrors((all) => ({ ...all, [key]: undefined }));
+    },
   });
 
-  function validate(s: number) {
-    const e: Partial<Record<keyof Form, string>> = {};
-    if (s === 0) {
-      if (!f.name.trim()) e.name = "Give your event a name.";
-      if (!f.date) e.date = "Pick a start date.";
-      if (!f.time) e.time = "Pick a start time.";
-    }
-    if (s === 1) {
-      if (f.format !== "virtual" && !f.city.trim()) e.city = "Add a venue or city.";
-      if (!(Number(f.capacity) > 0)) e.capacity = "Enter a capacity above 0.";
-    }
-    if (s === 2) {
-      if (!f.ticketName.trim()) e.ticketName = "Name the ticket.";
-      if (f.price === "" || Number(f.price) < 0) e.price = "Enter a price (0 for free).";
-      if (!(Number(f.quantity) > 0)) e.quantity = "Enter a quantity above 0.";
-      else if (Number(f.quantity) > Number(f.capacity)) e.quantity = `Cannot exceed the capacity of ${f.capacity}.`;
-    }
-    if (s === 3) {
-      const slug = slugify(f.slug || f.name);
-      if (!slug) e.slug = "Enter an address for the event page.";
-      else if (slugTaken(slug)) e.slug = "That address is taken. Try another.";
-    }
-    setErrors(e);
-    return Object.keys(e).length === 0;
+  /** Reports errors for steps up to `upTo`; later fields are still empty. */
+  function validate(upTo: number) {
+    // Cross-field checks need every field filled, so stand in for the ones not reached yet.
+    const filled = { ...f };
+    const standIn: Partial<typeof initial> = { venue: "-", capacity: "1000000", ticketName: "-", price: "0", quantity: "1" };
+    steps.forEach((_, i) => {
+      if (i > upTo) for (const key of fieldsOfStep(i)) if (key in standIn) filled[key as Field] = standIn[key as Field]!;
+    });
+    const found = check(filled);
+    const visible = Object.fromEntries(Object.entries(found).filter(([key]) => stepWithError({ [key]: "x" }) <= upTo));
+    setErrors(visible);
+    const wrong = stepWithError(visible);
+    if (wrong >= 0) setStep(wrong);
+    return wrong < 0;
   }
 
   function submit(publish: boolean) {
-    if (!validate(3)) return;
-    const event = createEvent({
-      name: f.name,
-      tagline: f.tagline,
-      date: f.date,
-      time: f.time,
-      timezone: f.timezone,
-      format: f.format,
-      city: f.city,
-      capacity: Number(f.capacity),
-      ticketName: f.ticketName,
-      price: Number(f.price),
-      quantity: Number(f.quantity),
-      slug: f.slug || f.name,
-      visibility: f.visibility,
-      publish,
-    });
-    router.push(`/events/${event.id}`);
+    if (!validate(steps.length - 1)) return;
+    const data = new FormData();
+    for (const [key, value] of Object.entries(f)) data.set(key, value);
+    data.set("publish", String(publish));
+    startTransition(() => dispatch(data));
   }
+
+  const address = slugify(f.slug || f.name);
 
   return (
     <Card className="mx-auto w-full max-w-3xl">
@@ -129,27 +115,33 @@ export function CreateEventForm() {
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          if (!validate(step)) return;
           if (last) submit(true);
-          else setStep(step + 1);
+          else if (validate(step)) setStep(step + 1);
         }}
       >
         <CardBody className="flex flex-col gap-5">
           {step === 0 && (
             <>
               <Input {...bind("name")} label="Event name" placeholder="Eigen Summit 2027" required />
-              <Textarea name="tagline" label="Short description" placeholder="One or two sentences for the event page" value={f.tagline} onChange={(e) => set("tagline", e.target.value)} />
+              <Textarea {...bind("summary")} label="Short description" placeholder="One or two sentences for the event page" />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Select {...bind("category")} label="Category" options={[{ value: "", label: "No category" }, ...toOptions(categories)]} />
+                <Select {...bind("language")} label="Language" options={toOptions(languages)} />
+              </div>
+              <Input {...bind("tags")} label="Tags" placeholder="design, startups" hint="Optional. Separate with commas." />
               <div className="grid gap-5 sm:grid-cols-2">
                 <Input {...bind("date")} type="date" label="Start date" required />
                 <Input {...bind("time")} type="time" label="Start time" required />
+                <Input {...bind("endDate")} type="date" label="End date" required />
+                <Input {...bind("endTime")} type="time" label="End time" required />
               </div>
-              <Select name="timezone" label="Time zone" value={f.timezone} onChange={(e) => set("timezone", e.target.value)} options={[{ value: "Asia/Kolkata", label: "Asia/Kolkata (IST)" }, { value: "UTC", label: "UTC" }, { value: "America/New_York", label: "America/New York" }]} />
+              <Select {...bind("timezone")} label="Time zone" options={timeZones.map((z) => ({ value: z, label: z.replace("_", " ") }))} />
             </>
           )}
           {step === 1 && (
             <>
-              <Select name="format" label="Format" value={f.format} onChange={(e) => set("format", e.target.value as Form["format"])} options={[{ value: "in-person", label: "In-person" }, { value: "virtual", label: "Virtual" }, { value: "hybrid", label: "Hybrid" }]} />
-              <Input {...bind("city")} label="Venue or city" placeholder="Bengaluru International Centre" hint={f.format === "virtual" ? "Optional for virtual events." : undefined} />
+              <Select {...bind("format")} label="Format" options={toOptions(formats)} />
+              <Input {...bind("venue")} label="Venue or city" placeholder="Bengaluru International Centre" hint={f.format === "virtual" ? "Optional for virtual events." : undefined} />
               <Input {...bind("capacity")} type="number" min={1} label="Capacity" placeholder="500" />
             </>
           )}
@@ -164,43 +156,37 @@ export function CreateEventForm() {
           )}
           {step === 3 && (
             <>
-              <Input {...bind("slug")} label="Event page address" placeholder={slugify(f.name) || "eigen-summit-2027"} hint={`eigenevent.app/e/${slugify(f.slug || f.name) || "your-address"}`} />
-              <Select name="visibility" label="Visibility" value={f.visibility} onChange={(e) => set("visibility", e.target.value as Form["visibility"])} options={[{ value: "public", label: "Public, anyone can find it" }, { value: "unlisted", label: "Unlisted, link only" }, { value: "private", label: "Private, invite only" }]} />
+              <Input {...bind("slug")} label="Event page address" placeholder={slugify(f.name) || "eigen-summit-2027"} hint={`${siteUrl}/e/${address || "your-address"}`} />
+              <Select {...bind("visibility")} label="Visibility" options={toOptions(visibilities)} />
               <dl className="grid gap-3 rounded-md bg-gray-50 p-4 text-sm sm:grid-cols-2">
-                <div>
-                  <dt className="text-gray-500">Event</dt>
-                  <dd className="font-medium text-gray-900">{f.name}</dd>
-                </div>
-                <div>
-                  <dt className="text-gray-500">When</dt>
-                  <dd className="font-medium text-gray-900">
-                    {f.date} {f.time}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-gray-500">Where</dt>
-                  <dd className="font-medium text-gray-900">{f.city || (f.format === "virtual" ? "Online" : "-")}</dd>
-                </div>
-                <div>
-                  <dt className="text-gray-500">Ticket</dt>
-                  <dd className="font-medium text-gray-900">
-                    {f.ticketName}, {Number(f.price) > 0 ? `₹${f.price}` : "Free"} × {f.quantity}
-                  </dd>
-                </div>
+                {[
+                  ["Event", f.name],
+                  ["When", `${f.date} ${f.time} to ${f.endDate} ${f.endTime}`],
+                  ["Where", f.venue || (f.format === "virtual" ? "Online" : "-")],
+                  ["Ticket", `${f.ticketName}, ${Number(f.price) > 0 ? `₹${f.price}` : "Free"} × ${f.quantity}`],
+                ].map(([term, value]) => (
+                  <div key={term}>
+                    <dt className="text-gray-500">{term}</dt>
+                    <dd className="font-medium text-gray-900">{value}</dd>
+                  </div>
+                ))}
               </dl>
             </>
           )}
+          <FormMessage state={state} />
           <div className="flex flex-wrap justify-between gap-3 border-t border-gray-200 pt-5">
             <Button color="secondary" onClick={() => (step === 0 ? router.push("/events") : setStep(step - 1))}>
               {step === 0 ? "Cancel" : "Back"}
             </Button>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               {last && (
-                <Button color="secondary" onClick={() => submit(false)}>
+                <Button color="secondary" onClick={() => submit(false)} disabled={pending}>
                   Save as draft
                 </Button>
               )}
-              <Button type="submit">{last ? "Publish event" : "Continue"}</Button>
+              <Button type="submit" disabled={pending}>
+                {last ? "Publish event" : "Continue"}
+              </Button>
             </div>
           </div>
         </CardBody>

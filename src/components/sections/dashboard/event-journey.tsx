@@ -2,7 +2,8 @@
 
 import { ArrowLeft, ArrowRight, Check } from "@untitledui/icons";
 import { useState } from "react";
-import { useEvents, useHydrated } from "@/lib/store";
+import type { EventWithTickets } from "@/lib/events/types";
+import { useStore, withStats } from "@/lib/store";
 import { Card, CardBody, CardHeader } from "@/vendor/untitledui/application/card";
 import { Badge } from "@/vendor/untitledui/base/badge";
 import { Button } from "@/vendor/untitledui/base/button";
@@ -14,15 +15,14 @@ import { JourneyMap } from "./journey-map";
 import { useJourneySteps } from "./journey-steps";
 
 /** Dashboard body: event picker, 3D journey map, step trail and details of the selected step. */
-export function EventJourney() {
-  const ready = useHydrated();
-  const events = useEvents();
+export function EventJourney({ events: saved, canEdit }: { events: EventWithTickets[]; canEdit: boolean }) {
+  const store = useStore();
+  const events = saved.map((e) => ({ ...e, event: withStats(e.event, store) }));
   const [eventId, setEventId] = useState<string>();
   const [picked, setPicked] = useState<number>();
-  const event = events.find((e) => e.id === eventId) ?? events[0];
-  const steps = useJourneySteps(event);
-
-  if (!ready) return <p className="text-sm text-gray-500">Loading your events...</p>;
+  const chosen = events.find((e) => e.event.id === eventId) ?? events[0];
+  const event = chosen?.event;
+  const steps = useJourneySteps(event, chosen?.tickets.length ?? 0);
 
   const current = steps.findIndex((s) => !s.done);
   const selected = picked ?? (current === -1 ? steps.length - 1 : current);
@@ -45,10 +45,10 @@ export function EventJourney() {
                   setEventId(e.target.value);
                   setPicked(undefined);
                 }}
-                options={events.map((e) => ({ value: e.id, label: e.name }))}
+                options={events.map((e) => ({ value: e.event.id, label: e.event.name }))}
               />
             ) : (
-              <p className="text-sm text-gray-600">Create your first event to start colouring in the map.</p>
+              <p className="text-sm text-gray-600">{canEdit ? "Create your first event to start colouring in the map." : "Your organization has no events yet."}</p>
             )}
             <div className="flex w-48 flex-col gap-1">
               <p className="text-sm font-medium text-gray-700">
@@ -104,10 +104,10 @@ export function EventJourney() {
           <h2 className="text-h3 font-semibold text-gray-900">{step.title}</h2>
           <p className="text-sm text-gray-600">{step.description}</p>
           <p className="rounded-md bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700">{step.detail}</p>
-          {locked ? (
+          {!event && !canEdit ? null : locked ? (
             <Button href="/events/new">Create an event first</Button>
           ) : (
-            <Button href={step.href}>{step.action}</Button>
+            <Button href={step.href}>{canEdit ? step.action : "Open"}</Button>
           )}
           <div className="flex justify-between gap-3 border-t border-gray-200 pt-4">
             <Button color="secondary" size="sm" iconLeading={ArrowLeft} disabled={selected === 0} onClick={() => setPicked(selected - 1)}>

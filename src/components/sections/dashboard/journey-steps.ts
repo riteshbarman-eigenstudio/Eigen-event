@@ -1,7 +1,7 @@
 "use client";
 
-// The seven stages of an event, with completion derived from the demo store.
-import { useEventEmails, useEventTickets } from "@/lib/store";
+// The seven stages of an event, with completion derived from the event and the demo store.
+import { useEventEmails } from "@/lib/store";
 import { formatNumber } from "@/lib/utils/format";
 import type { EventItem } from "@/types";
 
@@ -35,8 +35,7 @@ function plural(n: number, word: string) {
   return `${formatNumber(n)} ${word}${n === 1 ? "" : "s"}`;
 }
 
-export function useJourneySteps(event: EventItem | undefined): JourneyStep[] {
-  const tickets = useEventTickets(event);
+export function useJourneySteps(event: EventItem | undefined, ticketCount: number): JourneyStep[] {
   const emails = useEventEmails(event?.id ?? "");
   const base = event ? `/events/${event.id}` : "";
   const published = !!event && event.status !== "draft";
@@ -57,8 +56,8 @@ export function useJourneySteps(event: EventItem | undefined): JourneyStep[] {
       title: "Add ticket types",
       short: "Tickets",
       description: "Set up free, paid or VIP tickets with a price and a quantity.",
-      detail: plural(tickets.length, "ticket type"),
-      done: tickets.length > 0,
+      detail: plural(ticketCount, "ticket type"),
+      done: ticketCount > 0,
       action: "Manage tickets",
       href: `${base}/tickets`,
     },

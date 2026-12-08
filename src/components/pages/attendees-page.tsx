@@ -9,7 +9,7 @@ export function AttendeesPage() {
   const event = useEvent();
   return (
     <>
-      <PageHeader title="Attendees" description="Everyone registered for this event." />
+      <PageHeader title="Attendees" description="Everyone registered for this event. Saved in this browser only until online registration opens." />
       <AttendeeTable attendees={useEventAttendees(event)} />
     </>
   );

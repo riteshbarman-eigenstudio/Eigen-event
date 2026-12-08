@@ -8,10 +8,10 @@ export function AnalyticsKpis() {
   const e = useEvent();
   return (
     <StatGrid>
-      <StatCard label="Registrations" value={formatNumber(e.registered)} note={e.created ? "Since you published" : "Up 18% this week"} />
-      <StatCard label="Revenue" value={formatMoney(e.revenue)} note={e.created ? "Gross, before fees" : "Up 9% this week"} />
-      <StatCard label="Conversion" value={e.created ? "-" : "6.4%"} note="Page visit to registration" />
-      <StatCard label="NPS" value={e.created ? "-" : "62"} note={e.created ? "Available after the event" : "From the last event"} />
+      <StatCard label="Registrations" value={formatNumber(e.registered)} note="Saved in this browser only" />
+      <StatCard label="Revenue" value={formatMoney(e.revenue)} note="Gross, before fees" />
+      <StatCard label="Conversion" value="-" note="Page visit to registration" />
+      <StatCard label="NPS" value="-" note="Available after the event" />
     </StatGrid>
   );
 }

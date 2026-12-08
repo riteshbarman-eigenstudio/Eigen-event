@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useEvent } from "@/context/event-context";
+import { useEvent, useTickets } from "@/context/event-context";
 import { parseCsv, toCsv, downloadCsv } from "@/lib/csv";
-import { registerForEvent, useEventTickets } from "@/lib/store";
+import { registerForEvent } from "@/lib/store";
 import { Badge, type BadgeColor } from "@/vendor/untitledui/base/badge";
 import { Button } from "@/vendor/untitledui/base/button";
 import { Card, CardHeader } from "@/vendor/untitledui/application/card";
@@ -15,7 +15,7 @@ const color: Record<Order["status"], BadgeColor> = { paid: "success", pending: "
 
 export function OrdersTable({ orders }: { orders: Order[] }) {
   const event = useEvent();
-  const tickets = useEventTickets(event);
+  const tickets = useTickets();
   const [importing, setImporting] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 

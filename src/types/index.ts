@@ -7,17 +7,13 @@ export interface EventItem {
   name: string;
   tagline: string;
   startsAt: string; // ISO
-  city: string;
+  city: string; // venue
   format: EventFormat;
   status: EventStatus;
   capacity: number;
   registered: number;
   revenue: number; // INR
   checkedIn: number;
-  /** Set for events created in the demo (stored in the browser). */
-  created?: boolean;
-  visibility?: "public" | "unlisted" | "private";
-  timezone?: string;
 }
 
 /** A completed registration made on the public event page. */

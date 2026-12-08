@@ -1,20 +1,18 @@
 "use client";
 
-// Browser-side demo store (localStorage). Lets the whole flow work without a backend:
-// create event -> add tickets -> publish -> public page -> register -> registrations/attendees.
-import { useSyncExternalStore } from "react";
-import type { Attendee, EmailCampaign, EventItem, EventStatus, Order, Registration, TicketType } from "@/types";
+// Browser-side demo store (localStorage) for what is not in the database yet:
+// registrations, imported attendees and sent emails. Events and tickets come from Supabase.
+import { useMemo, useSyncExternalStore } from "react";
+import type { Attendee, EmailCampaign, EventItem, Order, Registration, TicketType } from "@/types";
 
 interface State {
-  events: EventItem[];
-  tickets: Record<string, TicketType[]>; // added tickets per event id
   registrations: Registration[];
   emails: EmailCampaign[];
   imported: Record<string, Attendee[]>; // attendees imported from CSV per event id
 }
 
 const KEY = "eigen-event-demo-v1";
-const EMPTY: State = { events: [], tickets: {}, registrations: [], emails: [], imported: {} };
+const EMPTY: State = { registrations: [], emails: [], imported: {} };
 
 let state: State = EMPTY;
 let loaded = false;
@@ -59,18 +57,12 @@ export function useStore() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
-/** False during server render and hydration, true afterwards. */
-export function useHydrated() {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-}
-
 // ---------- derived data ----------
 
-function withStats(base: EventItem, s: State): EventItem {
+export const snapshot = getSnapshot;
+
+/** The event with the demo registration figures added. */
+export function withStats<T extends EventItem>(base: T, s: State): T {
   const regs = s.registrations.filter((r) => r.eventId === base.id);
   const imported = s.imported?.[base.id]?.length ?? 0;
   if (regs.length === 0 && imported === 0) return base;
@@ -81,37 +73,23 @@ function withStats(base: EventItem, s: State): EventItem {
   };
 }
 
-function allBase(s: State): EventItem[] {
-  return s.events;
-}
-
-function eventTickets(base: EventItem, s: State): TicketType[] {
-  const list = s.tickets[base.id] ?? [];
-  const regs = s.registrations.filter((r) => r.eventId === base.id);
-  return list.map((t) => {
+export function withSold<T extends TicketType>(eventId: string, tickets: T[], s: State): T[] {
+  const regs = s.registrations.filter((r) => r.eventId === eventId);
+  return tickets.map((t) => {
     const extra = regs.reduce((n, r) => n + r.lines.filter((l) => l.ticketId === t.id).reduce((m, l) => m + l.qty, 0), 0);
     const sold = t.sold + extra;
     return { ...t, sold, status: sold >= t.total ? "sold-out" : t.status };
   });
 }
 
-export function useEvents(): EventItem[] {
+export function useEventStats<T extends EventItem>(event: T): T {
   const s = useStore();
-  return allBase(s).map((e) => withStats(e, s));
+  return useMemo(() => withStats(event, s), [event, s]);
 }
 
-/** Look an event up by id or slug. `ready` is false until local data has loaded. */
-export function useEventLookup(idOrSlug: string): { event: EventItem | undefined; ready: boolean } {
+export function useSoldTickets<T extends TicketType>(eventId: string, tickets: T[]): T[] {
   const s = useStore();
-  const ready = useHydrated();
-  const base = allBase(s).find((e) => e.id === idOrSlug || e.slug === idOrSlug);
-  return { event: base ? withStats(base, s) : undefined, ready };
-}
-
-export function useEventTickets(event: EventItem | undefined): TicketType[] {
-  const s = useStore();
-  const base = event && allBase(s).find((e) => e.id === event.id);
-  return base ? eventTickets(base, s) : [];
+  return useMemo(() => withSold(eventId, tickets, s), [eventId, tickets, s]);
 }
 
 function fmtDate(iso: string) {
@@ -132,7 +110,6 @@ export function useEventOrders(event: EventItem): Order[] {
       date: fmtDate(r.createdAt),
     }))
     .reverse();
-  void event;
   return mine;
 }
 
@@ -171,101 +148,7 @@ export function useWeeklyRegistrations(event: EventItem): number[] {
   return weeks;
 }
 
-export function useRegistration(id: string): { registration: Registration | undefined; event: EventItem | undefined; ready: boolean } {
-  const s = useStore();
-  const ready = useHydrated();
-  const registration = s.registrations.find((r) => r.id === id);
-  const base = registration && allBase(s).find((e) => e.id === registration.eventId);
-  return { registration, event: base, ready };
-}
-
 // ---------- actions ----------
-
-function slugify(v: string) {
-  return v
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-export function slugTaken(slug: string) {
-  load();
-  return allBase(state).some((e) => e.slug === slug);
-}
-
-export interface NewEventInput {
-  name: string;
-  tagline: string;
-  date: string;
-  time: string;
-  timezone: string;
-  format: EventItem["format"];
-  city: string;
-  capacity: number;
-  ticketName: string;
-  price: number;
-  quantity: number;
-  slug: string;
-  visibility: NonNullable<EventItem["visibility"]>;
-  publish: boolean;
-}
-
-export function createEvent(input: NewEventInput): EventItem {
-  load();
-  const id = `evt_${Date.now().toString(36)}`;
-  let slug = slugify(input.slug) || slugify(input.name) || id;
-  if (slugTaken(slug)) slug = `${slug}-${id.slice(-4)}`;
-  const event: EventItem = {
-    id,
-    slug,
-    name: input.name.trim(),
-    tagline: input.tagline.trim() || "Join us for an unforgettable event.",
-    startsAt: `${input.date}T${input.time || "09:00"}:00`,
-    city: input.city.trim() || (input.format === "virtual" ? "Online" : "To be announced"),
-    format: input.format,
-    status: input.publish ? "on-sale" : "draft",
-    capacity: input.capacity,
-    registered: 0,
-    revenue: 0,
-    checkedIn: 0,
-    created: true,
-    visibility: input.visibility,
-    timezone: input.timezone,
-  };
-  const ticket: TicketType = {
-    id: `${id}_t1`,
-    name: input.ticketName.trim() || "General admission",
-    kind: input.price > 0 ? "paid" : "free",
-    price: input.price,
-    sold: 0,
-    total: input.quantity,
-    status: "on-sale",
-    waitlist: 0,
-  };
-  commit({ ...state, events: [event, ...state.events], tickets: { ...state.tickets, [id]: [ticket] } });
-  return event;
-}
-
-export function setEventStatus(id: string, status: EventStatus) {
-  load();
-  commit({ ...state, events: state.events.map((e) => (e.id === id ? { ...e, status } : e)) });
-}
-
-export function addTicket(eventId: string, t: { name: string; price: number; total: number }) {
-  load();
-  const ticket: TicketType = {
-    id: `${eventId}_t${Date.now().toString(36)}`,
-    name: t.name.trim(),
-    kind: t.price > 0 ? "paid" : "free",
-    price: t.price,
-    sold: 0,
-    total: t.total,
-    status: "on-sale",
-    waitlist: 0,
-  };
-  commit({ ...state, tickets: { ...state.tickets, [eventId]: [...(state.tickets[eventId] ?? []), ticket] } });
-}
 
 export function registerForEvent(eventId: string, buyer: string, email: string, lines: Registration["lines"]): Registration {
   load();

@@ -1,22 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { NewEventInput } from "./store";
+import type { EventItem, TicketType } from "@/types";
 
-const input: NewEventInput = {
-  name: "Demo Summit",
-  tagline: "",
-  date: "2027-03-14",
-  time: "09:00",
-  timezone: "Asia/Kolkata",
-  format: "in-person",
-  city: "Pune",
-  capacity: 100,
-  ticketName: "",
-  price: 0,
-  quantity: 50,
-  slug: "Demo Summit!",
-  visibility: "public",
-  publish: false,
-};
+const event = { id: "e1", registered: 0, revenue: 0 } as EventItem;
+const ticket = { id: "a", name: "General", sold: 0, total: 3, status: "on-sale" } as TicketType;
+const lines = [{ ticketId: "a", name: "General", qty: 2, price: 100 }];
 
 // The store keeps module-level state, so each test loads a fresh copy.
 let store: typeof import("./store");
@@ -25,36 +12,28 @@ beforeEach(async () => {
   store = await import("./store");
 });
 
-describe("createEvent", () => {
-  it("builds a clean slug and starts as a draft", () => {
-    const event = store.createEvent(input);
-    expect(event.slug).toBe("demo-summit");
-    expect(event.status).toBe("draft");
-    expect(event.registered).toBe(0);
-    expect(store.slugTaken("demo-summit")).toBe(true);
-  });
-
-  it("goes on sale when published", () => {
-    expect(store.createEvent({ ...input, publish: true }).status).toBe("on-sale");
-  });
-
-  it("never reuses a slug", () => {
-    const first = store.createEvent(input);
-    const second = store.createEvent(input);
-    expect(second.slug).not.toBe(first.slug);
-  });
-});
-
 describe("registerForEvent", () => {
   it("adds up quantity and total, and trims the buyer", () => {
-    const event = store.createEvent(input);
-    const reg = store.registerForEvent(event.id, "  Asha Rao ", " asha@example.com ", [
-      { ticketId: "a", name: "General", qty: 2, price: 100 },
-      { ticketId: "b", name: "VIP", qty: 1, price: 500 },
-    ]);
+    const reg = store.registerForEvent("e1", "  Asha Rao ", " asha@example.com ", [...lines, { ticketId: "b", name: "VIP", qty: 1, price: 500 }]);
     expect(reg).toMatchObject({ buyer: "Asha Rao", email: "asha@example.com", qty: 3, total: 700 });
   });
 
   it.todo("rejects more tickets than are left");
   it.todo("rejects a registration for a draft or ended event");
+});
+
+describe("demo figures", () => {
+  it("adds registrations and imports to an event", () => {
+    store.registerForEvent("e1", "Asha", "asha@example.com", lines);
+    store.importAttendees("e1", [{ name: "Ravi", email: "ravi@example.com", company: "", ticket: "" }]);
+    store.registerForEvent("other", "Lin", "lin@example.com", lines);
+    expect(store.withStats(event, store.snapshot())).toMatchObject({ registered: 3, revenue: 200 });
+  });
+
+  it("counts sold tickets and marks a full type", () => {
+    store.registerForEvent("e1", "Asha", "asha@example.com", lines);
+    expect(store.withSold("e1", [ticket], store.snapshot())[0]).toMatchObject({ sold: 2, status: "on-sale" });
+    store.registerForEvent("e1", "Ravi", "ravi@example.com", lines);
+    expect(store.withSold("e1", [ticket], store.snapshot())[0]).toMatchObject({ sold: 4, status: "sold-out" });
+  });
 });

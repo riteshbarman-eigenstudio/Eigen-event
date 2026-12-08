@@ -11,7 +11,7 @@ export function CheckInPage() {
   const attendees = useEventAttendees(event);
   return (
     <>
-      <PageHeader title="Check-in" description="Scan tickets and welcome guests at the door." actions={<Button href="/scan" color="secondary">Open scanner app</Button>} />
+      <PageHeader title="Check-in" description="Scan tickets and welcome guests at the door. Check-ins are not saved yet." actions={<Button href="/scan" color="secondary">Open scanner app</Button>} />
       <CheckInConsole key={attendees.length} attendees={attendees} total={event.registered} />
     </>
   );
