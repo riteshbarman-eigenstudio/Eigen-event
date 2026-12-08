@@ -38,7 +38,7 @@ export function TicketTypeList({ tickets, canEdit, canDelete }: { tickets: Store
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h3 className="text-md font-semibold text-gray-900">{t.name}</h3>
-                  <p className="mt-1 text-sm text-gray-500">{t.kind === "free" ? "Free" : formatMoney(t.price)} per ticket</p>
+                  <p className="mt-1 text-sm text-gray-500">{t.kind === "free" ? "Free" : formatMoney(t.price, t.currency)} per ticket</p>
                 </div>
                 <Badge color={color[t.status]}>{label[t.status]}</Badge>
               </div>

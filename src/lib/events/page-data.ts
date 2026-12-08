@@ -19,7 +19,7 @@ export const loadEventPage = cache(async (slug: string) => {
   const own = await getEventBySlug(await createClient(), slug);
   if (!own) return null;
   const preview = own.event.status === "draft" ? ("draft" as const) : ("private" as const);
-  return { ...own, organizer: viewer.membership.organization.name, preview };
+  return { ...own, organizer: viewer.membership.organization.name, registrationOpen: false, preview };
 });
 
 export type EventPageData = NonNullable<Awaited<ReturnType<typeof loadEventPage>>>;

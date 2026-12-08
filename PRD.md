@@ -1,6 +1,6 @@
 # Eigen Event: product requirements (backend phase)
 
-Status: **Phases 1 and 2 built and tested locally (8 Dec 2026). Not deployed.** Product scope and long-term plan are in [docs/PLAN.md](docs/PLAN.md). This document covers the next stage: turning the browser-only demo into a working app.
+Status: **Phases 1 to 3, except online payments, built and tested locally (8 Dec 2026). Not deployed.** Product scope and long-term plan are in [docs/PLAN.md](docs/PLAN.md). This document covers the next stage: turning the browser-only demo into a working app.
 
 ## Goal
 
@@ -34,7 +34,7 @@ Money is stored as integers. Times are stored in UTC.
 
 ## API (draft)
 
-Phases 1 and 2 use server components and server actions instead of these endpoints. Logic is in `src/lib/`.
+Phases 1 to 3 use server components, server actions and database functions instead of these endpoints. Logic is in `src/lib/`.
 
 | Endpoint | Who |
 |---|---|
@@ -75,19 +75,21 @@ Phases 1 and 2 use server components and server actions instead of these endpoin
 
 Phase 1 created `profiles`, `organizations`, `memberships`, `invitations`, `events` and `ticket_types`. Order, attendee, check-in and campaign tables come with Phase 3. One account belongs to one organisation. Event permissions are enforced in the database.
 
-**Before deploying:** create a hosted Supabase project, set the two environment variables, push the migrations (never the seed), copy the email templates, set the site address and connect an email sender.
+**Before deploying:** create a hosted Supabase project, set the variables in `.env.example` (including the secret key, the site address and Resend with a verified domain), push the migrations (never the seed), copy the email templates and connect an email sender for sign-up mail. The booking limit per network address trusts the `x-forwarded-for` header, which Vercel sets; another host must set it too. The door camera needs HTTPS.
 
 **Phase 2: events people can share**
 - [x] Save and edit events, including end time, category, language, tags, description, thumbnail
 - [x] Server-rendered public page; enforce visibility
 - [x] Per-event Open Graph tags; LinkedIn, WhatsApp and Facebook share links
 
-The public page shows tickets and prices with "Registration opening soon". "Private" means signed-in members of the organisation only; there is no guest invite list. Events cannot be deleted yet. An event image is visible to anyone who has its address, even while the event is a draft. Share previews on social networks work only once the site is deployed.
+"Private" means signed-in members of the organisation only; there is no guest invite list. Events cannot be deleted yet. An event image is visible to anyone who has its address, even while the event is a draft. Share previews on social networks work only once the site is deployed.
 
 **Phase 3: registration and the door**
-- [ ] Registrations with capacity limits, ticket emails
-- [ ] Payments
-- [ ] Saved check-ins; mark events ended
+- [x] Registrations with capacity limits, ticket emails
+- [ ] Online payments (Razorpay), planned separately
+- [x] Saved check-ins; events show as ended once their end time passes
+
+Paid tickets are booked with "Pay at the venue" and marked paid by staff. Tables are `orders`, `attendees` (one per ticket, with the agreed price) and `check_ins`; there is no `order_item`. Limits: 10 tickets per booking, 10 per email per event, 5 bookings per network address per 10 minutes. Guest emails are not confirmed before booking.
 
 **Phase 4: event website**
 - [ ] Themes and editable pages
@@ -99,11 +101,13 @@ The public page shows tickets and prices with "Registration opening soon". "Priv
 
 As of 8 Dec 2026:
 
-- Registrations, imported attendees and sent emails are still stored in one browser.
-- The public page does not take registrations.
-- The browser-only registration function does not check quantity, capacity or event status.
-- Check-ins are not saved, and nothing marks an event ended.
+- No online payments or refunds. Unpaid reservations hold places until someone cancels them.
+- A guest who loses the email cannot have it sent again; staff check them in by name.
+- Cancelling a booking does not email the guest. A check-in cannot be undone.
+- Guests sharing one network (office or venue Wi-Fi) share the booking limit.
+- No waitlist, extra registration questions or offline scanning.
+- Messaging is still a demo kept in one browser; nothing is sent.
 - Integration buttons do nothing.
 - Traffic sources on Analytics are sample data.
-- CSV export does not neutralise spreadsheet formulas.
+- Price fields are labelled in rupees even if the organisation uses another currency.
 - Server actions have no tests of their own; the services and database rules under them do.

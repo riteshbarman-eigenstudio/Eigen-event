@@ -2,15 +2,12 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import type { StoredEvent, StoredTicket } from "@/lib/events/types";
-import { useEventStats, useSoldTickets } from "@/lib/store";
 
 const EventContext = createContext<{ event: StoredEvent; tickets: StoredTicket[] } | null>(null);
 
-/** Loaded on the server by the event layout; demo registration figures are added here. */
+/** Loaded on the server by the event layout. */
 export function EventProvider({ event, tickets, children }: { event: StoredEvent; tickets: StoredTicket[]; children: ReactNode }) {
-  const withStats = useEventStats(event);
-  const withSold = useSoldTickets(event.id, tickets);
-  return <EventContext.Provider value={{ event: withStats, tickets: withSold }}>{children}</EventContext.Provider>;
+  return <EventContext.Provider value={{ event, tickets }}>{children}</EventContext.Provider>;
 }
 
 function useEventContext() {

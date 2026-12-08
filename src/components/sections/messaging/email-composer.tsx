@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useEvent } from "@/context/event-context";
 import { downloadFile } from "@/lib/csv";
 import { emailTemplates, renderEmailHtml } from "@/lib/email-template";
 import { formatEventDate } from "@/lib/events/time";
-import { sendEmail, useEventAttendees } from "@/lib/store";
+import { sendEmail } from "@/lib/store";
 import { Button } from "@/vendor/untitledui/base/button";
 import { Input } from "@/vendor/untitledui/base/input";
 import { Select } from "@/vendor/untitledui/base/select";
@@ -13,10 +13,8 @@ import { Textarea } from "@/vendor/untitledui/base/textarea";
 import { Card, CardBody, CardHeader } from "@/vendor/untitledui/application/card";
 import { cx } from "@/vendor/untitledui/utils/cx";
 
-export function EmailComposer({ onSent }: { onSent: () => void }) {
+export function EmailComposer({ recipients: registered, onSent }: { recipients: string[]; onSent: () => void }) {
   const event = useEvent();
-  const attendees = useEventAttendees(event);
-  const registered = useMemo(() => [...new Set(attendees.map((a) => a.email.toLowerCase()))], [attendees]);
 
   const [template, setTemplate] = useState<string>(emailTemplates[0].id);
   const [subject, setSubject] = useState<string>(emailTemplates[0].subject);

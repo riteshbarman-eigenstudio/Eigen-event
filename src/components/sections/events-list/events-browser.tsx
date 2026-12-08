@@ -14,7 +14,8 @@ import { cx } from "@/vendor/untitledui/utils/cx";
 import { formatEventDate } from "@/lib/events/time";
 import type { StoredEvent } from "@/lib/events/types";
 import { formatMoney, percent } from "@/lib/utils/format";
-import { useStore, withStats } from "@/lib/store";
+import { useAuth } from "@/context/auth-context";
+import { can } from "@/lib/auth/permissions";
 import type { EventStatus } from "@/types";
 
 const statusColor: Record<EventStatus, BadgeColor> = { draft: "gray", "on-sale": "success", live: "brand", ended: "gray" };
@@ -26,9 +27,9 @@ const filters: { id: EventStatus | "all"; label: string }[] = [
   { id: "ended", label: "Ended" },
 ];
 
-export function EventsBrowser({ events: saved, canEdit }: { events: StoredEvent[]; canEdit: boolean }) {
-  const store = useStore();
-  const events = useMemo(() => saved.map((e) => withStats(e, store)), [saved, store]);
+export function EventsBrowser({ events, canEdit }: { events: StoredEvent[]; canEdit: boolean }) {
+  const { role, organizationDetails } = useAuth();
+  const money = can(role, "orders:view");
   const [filter, setFilter] = useState<EventStatus | "all">("all");
   const [query, setQuery] = useState("");
   const rows = useMemo(
@@ -69,7 +70,7 @@ export function EventsBrowser({ events: saved, canEdit }: { events: StoredEvent[
         />
       ) : (
         <Table>
-          <TableHead columns={["Event", "Date", "Status", "Registered", "Revenue"]} />
+          <TableHead columns={["Event", "Date", "Status", "Registered", ...(money ? ["Collected"] : [])]} />
           <tbody>
             {rows.map((e) => (
               <TableRow key={e.id}>
@@ -93,7 +94,7 @@ export function EventsBrowser({ events: saved, canEdit }: { events: StoredEvent[
                     <ProgressBar value={percent(e.registered, e.capacity)} />
                   </div>
                 </TableCell>
-                <TableCell>{formatMoney(e.revenue)}</TableCell>
+                {money && <TableCell>{formatMoney(e.revenue, organizationDetails.currency)}</TableCell>}
               </TableRow>
             ))}
           </tbody>

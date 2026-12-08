@@ -1,9 +1,7 @@
-// Demo data. Replaced by database queries in src/lib/db once the backend lands.
+// Sample data for screens that have no backend yet.
 import type {
-  Attendee,
   Campaign,
   Integration,
-  Order,
   PromoCode,
   TicketType,
   TrafficSource,
@@ -20,23 +18,6 @@ export const promoCodes: PromoCode[] = [
   { code: "EARLYBIRD", discount: "20% off", used: 212, limit: 300, active: true },
   { code: "SPEAKER100", discount: "100% off", used: 24, limit: 30, active: true },
   { code: "PARTNER15", discount: "₹15 off", used: 41, limit: 100, active: false },
-];
-
-export const orders: Order[] = [
-  { id: "#1042", buyer: "Asha Rao", email: "asha@brightlabs.example", items: "1 x General admission", total: 49, status: "paid", date: "22 Nov 2026" },
-  { id: "#1041", buyer: "Marco Silva", email: "marco@nova.example", items: "1 x VIP, all access", total: 399, status: "paid", date: "22 Nov 2026" },
-  { id: "#1040", buyer: "Lin Zhou", email: "lin@orbit.example", items: "2 x Workshop pass", total: 258, status: "pending", date: "21 Nov 2026" },
-  { id: "#1039", buyer: "Tara Nair", email: "tara@pixel.example", items: "1 x General admission", total: 49, status: "refunded", date: "20 Nov 2026" },
-  { id: "#1038", buyer: "Dev Patel", email: "dev@stack.example", items: "3 x General admission", total: 147, status: "paid", date: "19 Nov 2026" },
-];
-
-export const attendees: Attendee[] = [
-  { id: "a1", name: "Asha Rao", email: "asha@brightlabs.example", company: "Bright Labs", ticket: "General admission", status: "registered", source: "Email" },
-  { id: "a2", name: "Marco Silva", email: "marco@nova.example", company: "Nova", ticket: "VIP, all access", status: "checked-in", source: "Referral" },
-  { id: "a3", name: "Lin Zhou", email: "lin@orbit.example", company: "Orbit", ticket: "Workshop pass", status: "pending", source: "LinkedIn" },
-  { id: "a4", name: "Tara Nair", email: "tara@pixel.example", company: "Pixel", ticket: "General admission", status: "registered", source: "Direct" },
-  { id: "a5", name: "Dev Patel", email: "dev@stack.example", company: "Stack", ticket: "General admission", status: "checked-in", source: "Email" },
-  { id: "a6", name: "Sara Khan", email: "sara@loop.example", company: "Loop", ticket: "Workshop pass", status: "registered", source: "Referral" },
 ];
 
 export const campaigns: Campaign[] = [

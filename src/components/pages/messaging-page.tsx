@@ -7,7 +7,7 @@ import { EmailComposer } from "@/components/sections/messaging/email-composer";
 import { SentEmails } from "@/components/sections/messaging/sent-emails";
 import { Button } from "@/vendor/untitledui/base/button";
 
-export function MessagingPage() {
+export function MessagingPage({ recipients }: { recipients: string[] }) {
   const [composing, setComposing] = useState(false);
   return (
     <>
@@ -20,7 +20,7 @@ export function MessagingPage() {
           </Button>
         }
       />
-      {composing && <EmailComposer onSent={() => setComposing(false)} />}
+      {composing && <EmailComposer recipients={recipients} onSent={() => setComposing(false)} />}
       <SentEmails />
     </>
   );

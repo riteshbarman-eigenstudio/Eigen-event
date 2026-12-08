@@ -9,7 +9,7 @@ describe("eventError", () => {
   });
 
   it("has words for every failure", () => {
-    for (const code of ["not_allowed", "needs_ticket", "bad_image", "too_large", "failed"] as const) {
+    for (const code of ["not_allowed", "needs_ticket", "below_booked", "ticket_in_use", "bad_image", "too_large", "failed"] as const) {
       expect(eventError(code).error).toBeTruthy();
     }
   });

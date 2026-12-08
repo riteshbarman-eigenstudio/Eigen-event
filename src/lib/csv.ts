@@ -1,7 +1,9 @@
 /** Small CSV helpers: build, download and parse (handles quotes and commas in cells). */
 
 function cell(v: string | number) {
-  const s = String(v ?? "");
+  let s = String(v ?? "");
+  // Spreadsheets run text starting with these as a formula, so a guest's "name" could be one.
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

@@ -16,18 +16,6 @@ export interface EventItem {
   checkedIn: number;
 }
 
-/** A completed registration made on the public event page. */
-export interface Registration {
-  id: string;
-  eventId: string;
-  buyer: string;
-  email: string;
-  lines: { ticketId: string; name: string; qty: number; price: number }[];
-  qty: number;
-  total: number;
-  createdAt: string; // ISO
-}
-
 export interface TicketType {
   id: string;
   name: string;
@@ -45,26 +33,6 @@ export interface PromoCode {
   used: number;
   limit: number;
   active: boolean;
-}
-
-export interface Order {
-  id: string;
-  buyer: string;
-  email: string;
-  items: string;
-  total: number;
-  status: "paid" | "pending" | "refunded";
-  date: string;
-}
-
-export interface Attendee {
-  id: string;
-  name: string;
-  email: string;
-  company: string;
-  ticket: string;
-  status: "registered" | "checked-in" | "pending";
-  source: string;
 }
 
 export interface Speaker {
