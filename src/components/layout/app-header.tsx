@@ -13,7 +13,7 @@ export function AppHeader() {
   const { user, signOut } = useAuth();
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b border-gray-200 bg-white px-4 md:px-8">
-      <Link href="/events" className="lg:hidden" aria-label="Eigen Event">
+      <Link href="/dashboard" className="lg:hidden" aria-label="Eigen Event">
         <LogoMark />
       </Link>
       <Input name="search" placeholder="Search events, people, orders" icon={SearchLg} className="hidden w-full max-w-sm md:flex" aria-label="Search" />

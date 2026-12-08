@@ -1,25 +1,38 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, startTransition, useContext, useMemo, type ReactNode } from "react";
+import { signOut as signOutAction } from "@/lib/auth/actions";
+import { roleLabels, type Role } from "@/lib/auth/permissions";
+import type { Organization } from "@/lib/auth/session";
 import type { TeamMember } from "@/types";
 
 interface AuthValue {
   user: TeamMember;
   organization: string;
+  organizationDetails: Organization;
+  role: Role;
   signOut: () => void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
 
-// Demo user. Replaced by Auth.js session once auth lands (plan step 1).
-const demoUser: TeamMember = { id: "m1", name: "Ritesh Sharma", email: "ritesh@eigenevent.example", role: "Owner" };
+interface ProviderProps {
+  /** Loaded on the server by the dashboard layout. */
+  viewer: { id: string; name: string; email: string; membership: { role: Role; organization: Organization } };
+  children: ReactNode;
+}
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user] = useState(demoUser);
-  const value = useMemo<AuthValue>(
-    () => ({ user, organization: "Eigen Studio", signOut: () => (window.location.href = "/login") }),
-    [user],
-  );
+export function AuthProvider({ viewer, children }: ProviderProps) {
+  const value = useMemo<AuthValue>(() => {
+    const { role, organization } = viewer.membership;
+    return {
+      user: { id: viewer.id, name: viewer.name, email: viewer.email, role: roleLabels[role] },
+      organization: organization.name,
+      organizationDetails: organization,
+      role,
+      signOut: () => startTransition(() => signOutAction()),
+    };
+  }, [viewer]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

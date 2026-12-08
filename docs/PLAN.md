@@ -23,8 +23,8 @@ A web app for planning, selling, running and measuring events (in the same space
 | Framework | **Next.js (App Router) + TypeScript** | Routing, server rendering for public event pages (SEO), route handlers for the API |
 | UI | **Untitled UI React** (Tailwind v4 + React Aria) | Base components are copied into `src/vendor`, so we own them. shadcn/ui is the fallback; use one system, never both |
 | Styling | Tailwind with a single token file | One place for spacing, radius, type, colors |
-| Data | PostgreSQL + Drizzle (or Prisma) | Relational data: events, orders, attendees |
-| Auth | Auth.js (or Clerk) | Email + Google login, org membership, roles |
+| Data | PostgreSQL on Supabase, SQL migrations | Relational data: events, orders, attendees |
+| Auth | Supabase Auth | Email + Google login, org membership, roles |
 | Payments | Stripe and Razorpay behind one `PaymentProvider` interface | Cards, UPI, refunds, webhooks |
 | Email / SMS | Resend (email), Twilio or MSG91 (SMS) | Transactional + campaigns |
 | Jobs | Inngest or BullMQ | Emails, exports, webhooks, reminders |
@@ -237,7 +237,7 @@ Owner (everything), Manager (event content, no billing), Finance (orders, payout
 ## 10. Open decisions
 
 1. Untitled UI React or shadcn/ui as the base (default: Untitled UI, as the deck already uses it).
-2. Payments at launch: Stripe only, Razorpay only, or both (depends on first market).
-3. Auth provider: self-hosted Auth.js or managed Clerk.
-4. Hosting: Vercel plus managed Postgres, or self-hosted containers.
+2. Payments at launch: decided, Razorpay first.
+3. Auth provider: decided, Supabase Auth.
+4. Hosting: decided, Vercel with Supabase.
 5. Free-tier limits and per-ticket fee percentage (the deck's pricing is illustrative).

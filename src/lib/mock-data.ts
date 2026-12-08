@@ -8,7 +8,6 @@ import type {
   Order,
   PromoCode,
   Speaker,
-  TeamMember,
   TicketType,
   TrafficSource,
 } from "@/types";
@@ -65,13 +64,6 @@ export const campaigns: Campaign[] = [
   { id: "c2", name: "Agenda is live", channel: "Email", audience: "Registered", status: "sent", openRate: 61, date: "18 Nov 2026" },
   { id: "c3", name: "One week to go", channel: "Email", audience: "Registered", status: "scheduled", date: "7 Mar 2027" },
   { id: "c4", name: "Doors open reminder", channel: "SMS", audience: "Registered", status: "draft", date: "14 Mar 2027" },
-];
-
-export const team: TeamMember[] = [
-  { id: "m1", name: "Ritesh Sharma", email: "ritesh@eigenevent.example", role: "Owner" },
-  { id: "m2", name: "Neha Iyer", email: "neha@eigenevent.example", role: "Manager" },
-  { id: "m3", name: "Karan Shah", email: "karan@eigenevent.example", role: "Finance" },
-  { id: "m4", name: "Ana Costa", email: "ana@eigenevent.example", role: "Door staff" },
 ];
 
 export const integrations: Integration[] = [

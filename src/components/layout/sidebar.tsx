@@ -14,7 +14,7 @@ export function Sidebar() {
   return (
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-gray-200 bg-white px-4 py-6 lg:flex">
       <div className="flex flex-col gap-6">
-        <Link href="/events" className="px-2">
+        <Link href="/dashboard" className="px-2">
           <Logo />
         </Link>
         <nav className="flex flex-col gap-1" aria-label="Main">

@@ -28,6 +28,7 @@ export interface NavItem {
 
 /** Organisation-level sidebar. */
 export const mainNav: NavItem[] = [
+  { label: "Dashboard", href: "/dashboard", icon: Home01 },
   { label: "Events", href: "/events", icon: Calendar },
   { label: "Contacts", href: "/contacts", icon: Users01 },
   { label: "Integrations", href: "/integrations", icon: Zap },

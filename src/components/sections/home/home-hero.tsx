@@ -11,7 +11,7 @@ export function HomeHero() {
         Plan it, take registrations, run the day and see the numbers, all in a single place built for organizers.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
-        <Button href="/events" size="lg" iconTrailing={ArrowRight}>
+        <Button href="/dashboard" size="lg" iconTrailing={ArrowRight}>
           Open dashboard
         </Button>
         <Button href="/events/new" size="lg" color="secondary">

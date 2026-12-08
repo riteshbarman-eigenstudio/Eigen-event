@@ -1,35 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useActionState } from "react";
+import { FormMessage } from "@/components/sections/shared/form-message";
+import { signIn } from "@/lib/auth/actions";
 import { Button } from "@/vendor/untitledui/base/button";
 import { Input } from "@/vendor/untitledui/base/input";
-import { Checkbox } from "@/vendor/untitledui/base/checkbox";
 
-export function LoginForm() {
-  const router = useRouter();
+export function LoginForm({ next, notice }: { next: string; notice?: string }) {
+  const [state, action, pending] = useActionState(signIn, { error: notice });
   return (
-    <form
-      className="flex flex-col gap-5"
-      onSubmit={(e) => {
-        e.preventDefault();
-        router.push("/events"); // Demo only. Real auth lands in plan step 1.
-      }}
-    >
-      <Input name="email" type="email" label="Email" placeholder="you@company.com" required />
-      <Input name="password" type="password" label="Password" placeholder="Enter your password" required />
-      <div className="flex items-center justify-between">
-        <Checkbox label="Remember me" />
-        <Link href="/forgot-password" className="text-sm font-semibold text-gray-700 hover:text-gray-900">
-          Forgot password
-        </Link>
-      </div>
-      <Button type="submit" size="lg">
-        Sign in
+    <form action={action} className="flex flex-col gap-5">
+      <input type="hidden" name="next" value={next} />
+      <FormMessage state={state} />
+      <Input name="email" type="email" label="Email" placeholder="you@company.com" autoComplete="email" defaultValue={state.values?.email} error={state.fieldErrors?.email} required />
+      <Input name="password" type="password" label="Password" placeholder="Enter your password" autoComplete="current-password" error={state.fieldErrors?.password} required />
+      <Link href="/forgot-password" className="self-end text-sm font-semibold text-gray-700 hover:text-gray-900">
+        Forgot password
+      </Link>
+      <Button type="submit" size="lg" disabled={pending}>
+        {pending ? "Signing in..." : "Sign in"}
       </Button>
       <p className="text-center text-sm text-gray-600">
         New to Eigen Event?{" "}
-        <Link href="/signup" className="font-semibold text-gray-900">
+        <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"} className="font-semibold text-gray-900">
           Create an account
         </Link>
       </p>

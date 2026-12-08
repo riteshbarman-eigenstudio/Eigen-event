@@ -1,14 +1,15 @@
 import { PageHeader } from "@/components/layout/page-header";
-import { TeamTable } from "@/components/sections/team/team-table";
-import { team } from "@/lib/mock-data";
-import { Button } from "@/vendor/untitledui/base/button";
-import { UserPlus01 } from "@untitledui/icons";
+import { InviteForm } from "@/components/sections/team/invite-form";
+import { PendingInvites, type PendingInvite } from "@/components/sections/team/pending-invites";
+import { TeamTable, type Member } from "@/components/sections/team/team-table";
 
-export function TeamPage() {
+export function TeamPage({ members, invites, currentUserId, canManage }: { members: Member[]; invites: PendingInvite[]; currentUserId: string; canManage: boolean }) {
   return (
     <>
-      <PageHeader title="Team" description="Who can do what in your organization." actions={<Button iconLeading={UserPlus01}>Invite member</Button>} />
-      <TeamTable members={team} />
+      <PageHeader title="Team" description="Who can do what in your organization." />
+      {canManage && <InviteForm />}
+      <TeamTable members={members} currentUserId={currentUserId} canManage={canManage} />
+      {canManage && <PendingInvites invites={invites} />}
     </>
   );
 }
