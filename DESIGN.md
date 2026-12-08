@@ -65,8 +65,6 @@ Use the ones in `src/vendor/untitledui/` (button, input, select, textarea, check
 
 These break the rules above today. Fix them when you touch the file; do not copy them.
 
-- `src/lib/og.tsx` uses a gradient background.
 - `revenue-chart.tsx` writes hex values into the SVG.
-- `public-event-page.tsx` uses `border-warning-200`, which is not a defined token.
 
 Two places need literal hex values and are not deviations: the email template (mail clients) and the Three.js scene (WebGL).

@@ -7,7 +7,7 @@ import { Card, CardBody, CardHeader } from "@/vendor/untitledui/application/card
 import { Button } from "@/vendor/untitledui/base/button";
 
 const stepCards = [
-  { id: "basics", title: "1. Basics", text: "Name your conference, add a short description, pick the start date, time and time zone." },
+  { id: "basics", title: "1. Basics", text: "Name your conference, add a short description, pick when it starts and ends, and the time zone." },
   { id: "format", title: "2. Format", text: "Choose in-person, virtual or hybrid. Add the venue or city and the capacity." },
   { id: "tickets", title: "3. Tickets", text: "Create your first ticket with a name, price in ₹ and quantity. Use 0 for a free ticket." },
   { id: "publish", title: "4. Publish", text: "Set the event page address and who can see it: public, unlisted or private." },

@@ -11,17 +11,20 @@ export function PublicHeader({ cta = true, demo = false }: { cta?: boolean; demo
         <Link href="/" aria-label="Eigen Event home">
           <Logo />
         </Link>
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Page">
-          {publicNav.map((n) => (
-            <a key={n.href} href={n.href} className="text-sm font-semibold text-gray-600 hover:text-gray-900">
-              {n.label}
-            </a>
-          ))}
-        </nav>
+        {/* Only event pages have these sections. */}
+        {cta && (
+          <nav className="hidden items-center gap-6 md:flex" aria-label="Page">
+            {publicNav.map((n) => (
+              <a key={n.href} href={n.href} className="text-sm font-semibold text-gray-600 hover:text-gray-900">
+                {n.label}
+              </a>
+            ))}
+          </nav>
+        )}
         {demo && <DemoLauncher />}
         {cta && (
           <Button href="#tickets" size="sm">
-            Register
+            Tickets
           </Button>
         )}
       </div>

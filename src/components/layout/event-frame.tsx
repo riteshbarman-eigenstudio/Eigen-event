@@ -22,7 +22,7 @@ export function EventFrame({ children }: { children: ReactNode }) {
             <Badge>{event.status}</Badge>
           </div>
           <Button href={`/e/${event.slug}`} color="secondary" size="sm">
-            View public page
+            {event.status === "draft" ? "Preview page" : "View public page"}
           </Button>
         </div>
         <EventSubnav />

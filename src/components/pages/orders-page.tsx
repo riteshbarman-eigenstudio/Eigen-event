@@ -9,7 +9,7 @@ export function OrdersPage() {
   const event = useEvent();
   return (
     <>
-      <PageHeader title="Registrations" description="Who registered, payments, refunds and receipts." />
+      <PageHeader title="Registrations" description="Who registered, payments, refunds and receipts. Saved in this browser only until online registration opens." />
       <OrdersTable orders={useEventOrders(event)} />
     </>
   );

@@ -1,6 +1,6 @@
 # Eigen Event
 
-Event management web app: Next.js (App Router), TypeScript, Tailwind v4, Untitled UI. Login, organisations and roles run on Supabase. Events, tickets and registrations are still a browser-only demo (`src/lib/store.ts`) until Phase 2. There are no payments yet.
+Event management web app: Next.js (App Router), TypeScript, Tailwind v4, Untitled UI. Login, organisations, roles, events and ticket types run on Supabase. Registrations, attendees and sent emails are still a browser-only demo (`src/lib/store.ts`) until Phase 3. There are no payments yet.
 
 Read before working: [PRD.md](PRD.md) (what to build), [DESIGN.md](DESIGN.md) (how it looks), [docs/PLAN.md](docs/PLAN.md) (full product plan and folder structure).
 
@@ -23,6 +23,8 @@ First run: copy `.env.example` to `.env.local`. Seed logins are described in `su
 ## Auth and data access
 
 - Check the session with `getClaims()`, never `getSession()`, on the server.
+- Event reads and writes go through `src/lib/events/service.ts`; forms call the actions in `src/lib/events/actions.ts`.
+- Anything signed-out visitors or crawlers see comes from `loadPublicEvent`, never from the tables.
 - Server pages call `requireMembership()`. Actions check `can(role, permission)`; row-level security is the real guard, so every new table needs policies and tests.
 - A schema change is a new file in `supabase/migrations/`. Do not edit one that has been deployed.
 

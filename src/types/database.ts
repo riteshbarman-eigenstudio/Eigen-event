@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "events": {
                   Row: {
-                    "capacity": number,"category": string | null,"created_at": string,"description": string,"ends_at": string,"format": Database["public"]['Enums']["event_format"],"id": string,"language": string,"name": string,"organization_id": string,"slug": string,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"tags": (string)[],"thumbnail_path": string | null,"timezone": string,"updated_at": string,"venue": string,"visibility": Database["public"]['Enums']["event_visibility"]
+                    "capacity": number,"category": string | null,"created_at": string,"description": string,"ends_at": string,"format": Database["public"]['Enums']["event_format"],"id": string,"language": string,"name": string,"organization_id": string,"slug": string,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"summary": string,"tags": (string)[],"thumbnail_path": string | null,"timezone": string,"updated_at": string,"venue": string,"visibility": Database["public"]['Enums']["event_visibility"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "capacity": number,"category"?: string | null,"created_at"?: string,"description"?: string,"ends_at": string,"format": Database["public"]['Enums']["event_format"],"id"?: string,"language"?: string,"name": string,"organization_id": string,"slug": string,"starts_at": string,"status"?: Database["public"]['Enums']["event_status"],"tags"?: (string)[],"thumbnail_path"?: string | null,"timezone"?: string,"updated_at"?: string,"venue"?: string,"visibility"?: Database["public"]['Enums']["event_visibility"]
+                    "capacity": number,"category"?: string | null,"created_at"?: string,"description"?: string,"ends_at": string,"format": Database["public"]['Enums']["event_format"],"id"?: string,"language"?: string,"name": string,"organization_id": string,"slug": string,"starts_at": string,"status"?: Database["public"]['Enums']["event_status"],"summary"?: string,"tags"?: (string)[],"thumbnail_path"?: string | null,"timezone"?: string,"updated_at"?: string,"venue"?: string,"visibility"?: Database["public"]['Enums']["event_visibility"]
                   }
                   Update: {
-                    "capacity"?: number,"category"?: string | null,"created_at"?: string,"description"?: string,"ends_at"?: string,"format"?: Database["public"]['Enums']["event_format"],"id"?: string,"language"?: string,"name"?: string,"organization_id"?: string,"slug"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["event_status"],"tags"?: (string)[],"thumbnail_path"?: string | null,"timezone"?: string,"updated_at"?: string,"venue"?: string,"visibility"?: Database["public"]['Enums']["event_visibility"]
+                    "capacity"?: number,"category"?: string | null,"created_at"?: string,"description"?: string,"ends_at"?: string,"format"?: Database["public"]['Enums']["event_format"],"id"?: string,"language"?: string,"name"?: string,"organization_id"?: string,"slug"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["event_status"],"summary"?: string,"tags"?: (string)[],"thumbnail_path"?: string | null,"timezone"?: string,"updated_at"?: string,"venue"?: string,"visibility"?: Database["public"]['Enums']["event_visibility"]
                   }
                   Relationships: [
                     {
@@ -152,8 +152,19 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "token": string }; Returns: string
                            },
+"create_event":
+{ Args: { "details": Json,"org": string,"publish": boolean,"ticket": Json }; Returns: string
+                           },
 "create_organization":
 { Args: { "org_name": string }; Returns: string
+                           },
+"get_public_event":
+{ Args: { "event_slug": string }; Returns: Json
+                           },
+"list_public_events":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "slug": string,"updated_at": string
+            }[]
                            }
           }
           Enums: {

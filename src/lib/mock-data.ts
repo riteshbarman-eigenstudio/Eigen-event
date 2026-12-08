@@ -1,19 +1,13 @@
 // Demo data. Replaced by database queries in src/lib/db once the backend lands.
 import type {
-  AgendaSession,
   Attendee,
   Campaign,
-  EventItem,
   Integration,
   Order,
   PromoCode,
-  Speaker,
   TicketType,
   TrafficSource,
 } from "@/types";
-
-// No demo events: events are created by the user in the app.
-export const events: EventItem[] = [];
 
 export const tickets: TicketType[] = [
   { id: "t1", name: "General admission", kind: "paid", price: 49, sold: 412, total: 500, status: "on-sale", waitlist: 0 },
@@ -45,20 +39,6 @@ export const attendees: Attendee[] = [
   { id: "a6", name: "Sara Khan", email: "sara@loop.example", company: "Loop", ticket: "Workshop pass", status: "registered", source: "Referral" },
 ];
 
-export const speakers: Speaker[] = [
-  { id: "s1", name: "Priya Menon", title: "CEO, Northwind", topic: "The next decade of events" },
-  { id: "s2", name: "Dev Patel", title: "CTO, Stack", topic: "Scaling live platforms" },
-  { id: "s3", name: "Sara Khan", title: "Head of Growth, Loop", topic: "Pricing that converts" },
-  { id: "s4", name: "Mei Tan", title: "Design Lead, Orbit", topic: "Design clinics" },
-];
-
-export const agenda: AgendaSession[] = [
-  { id: "g1", time: "09:00", title: "Opening keynote", speaker: "Priya Menon", room: "Main hall" },
-  { id: "g2", time: "10:00", title: "Scaling live platforms", speaker: "Dev Patel", room: "Main hall" },
-  { id: "g3", time: "10:00", title: "Workshop: pricing", speaker: "Sara Khan", room: "Room A" },
-  { id: "g4", time: "11:00", title: "Design clinic", speaker: "Mei Tan", room: "Room A" },
-];
-
 export const campaigns: Campaign[] = [
   { id: "c1", name: "Early-bird announcement", channel: "Email", audience: "All contacts", status: "sent", openRate: 48, date: "12 Nov 2026" },
   { id: "c2", name: "Agenda is live", channel: "Email", audience: "Registered", status: "sent", openRate: 61, date: "18 Nov 2026" },
@@ -83,7 +63,3 @@ export const trafficSources: TrafficSource[] = [
   { name: "Referral", share: 21 },
   { name: "Direct", share: 14 },
 ];
-
-export function getEvent(idOrSlug: string): EventItem | undefined {
-  return events.find((e) => e.id === idOrSlug || e.slug === idOrSlug);
-}

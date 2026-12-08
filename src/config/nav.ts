@@ -56,7 +56,5 @@ export const eventNav: { label: string; slug: string; icon: Icon; phase: 1 | 2 }
 
 export const publicNav = [
   { label: "Overview", href: "#overview" },
-  { label: "Speakers", href: "#speakers" },
-  { label: "Agenda", href: "#agenda" },
   { label: "Tickets", href: "#tickets" },
 ];

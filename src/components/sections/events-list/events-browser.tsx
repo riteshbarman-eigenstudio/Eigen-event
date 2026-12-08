@@ -11,8 +11,10 @@ import { EmptyState } from "@/vendor/untitledui/application/empty-state";
 import { Table, TableCell, TableHead, TableRow } from "@/vendor/untitledui/application/table";
 import { ProgressBar } from "@/vendor/untitledui/base/progress-bar";
 import { cx } from "@/vendor/untitledui/utils/cx";
-import { formatDate, formatMoney, percent } from "@/lib/utils/format";
-import { useEvents } from "@/lib/store";
+import { formatEventDate } from "@/lib/events/time";
+import type { StoredEvent } from "@/lib/events/types";
+import { formatMoney, percent } from "@/lib/utils/format";
+import { useStore, withStats } from "@/lib/store";
 import type { EventStatus } from "@/types";
 
 const statusColor: Record<EventStatus, BadgeColor> = { draft: "gray", "on-sale": "success", live: "brand", ended: "gray" };
@@ -24,8 +26,9 @@ const filters: { id: EventStatus | "all"; label: string }[] = [
   { id: "ended", label: "Ended" },
 ];
 
-export function EventsBrowser() {
-  const events = useEvents();
+export function EventsBrowser({ events: saved, canEdit }: { events: StoredEvent[]; canEdit: boolean }) {
+  const store = useStore();
+  const events = useMemo(() => saved.map((e) => withStats(e, store)), [saved, store]);
   const [filter, setFilter] = useState<EventStatus | "all">("all");
   const [query, setQuery] = useState("");
   const rows = useMemo(
@@ -61,8 +64,8 @@ export function EventsBrowser() {
         <EmptyState
           icon={Calendar}
           title="No events found"
-          description="Try a different filter or create a new event."
-          action={<Button href="/events/new">Create event</Button>}
+          description={canEdit ? "Try a different filter or create a new event." : "Try a different filter."}
+          action={canEdit ? <Button href="/events/new">Create event</Button> : undefined}
         />
       ) : (
         <Table>
@@ -75,10 +78,10 @@ export function EventsBrowser() {
                     {e.name}
                   </Link>
                   <p className="text-gray-500">
-                    {e.city} · {e.format}
+                    {e.city || "Online"} · {e.format}
                   </p>
                 </TableCell>
-                <TableCell>{formatDate(e.startsAt)}</TableCell>
+                <TableCell>{formatEventDate(e.startsAt, e.timezone)}</TableCell>
                 <TableCell>
                   <Badge color={statusColor[e.status]}>{statusLabel[e.status]}</Badge>
                 </TableCell>
