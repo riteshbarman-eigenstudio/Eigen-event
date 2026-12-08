@@ -1,18 +1,12 @@
-"use client";
-
 import { PageHeader } from "@/components/layout/page-header";
-import { CheckInConsole } from "@/components/sections/check-in/check-in-console";
-import { useEvent } from "@/context/event-context";
-import { useEventAttendees } from "@/lib/store";
-import { Button } from "@/vendor/untitledui/base/button";
+import { DoorConsole } from "@/components/sections/check-in/door-console";
+import type { Guest } from "@/lib/registrations/types";
 
-export function CheckInPage() {
-  const event = useEvent();
-  const attendees = useEventAttendees(event);
+export function CheckInPage({ guests }: { guests: Guest[] }) {
   return (
     <>
-      <PageHeader title="Check-in" description="Scan tickets and welcome guests at the door. Check-ins are not saved yet." actions={<Button href="/scan" color="secondary">Open scanner app</Button>} />
-      <CheckInConsole key={attendees.length} attendees={attendees} total={event.registered} />
+      <PageHeader title="Check-in" description="Scan tickets and welcome guests at the door." />
+      <DoorConsole guests={guests} />
     </>
   );
 }

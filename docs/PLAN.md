@@ -90,7 +90,6 @@ src/
 │  │  ├─ e/[slug]/agenda/page.tsx
 │  │  ├─ tickets/[orderId]/page.tsx
 │  │  └─ cfp/[slug]/page.tsx
-│  ├─ scan/page.tsx              # Door staff scanner (PWA)
 │  └─ api/                       # Route handlers
 │     ├─ events/ orders/ attendees/ check-in/ webhooks/ ...
 │
@@ -188,7 +187,6 @@ src/
 | `/e/[slug]` (public) | `public-event-page` | `public-event` |
 | `/e/[slug]/checkout` | `checkout-page` | `checkout` |
 | `/tickets/[orderId]` | `my-ticket-page` | `my-ticket` |
-| `/scan` | `scanner-page` | `scanner` |
 
 ---
 
