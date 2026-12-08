@@ -8,8 +8,8 @@ import type { EventPageData } from "@/lib/events/page-data";
 import { siteUrl } from "@/lib/site";
 
 const previewNotes = {
-  draft: "Preview: this event is a draft. Only your organisation can see this page.",
-  private: "Preview: this event is private. Only your organisation can see this page.",
+  draft: "Preview: this event is a draft. Only your organization can see this page.",
+  private: "Preview: this event is private. Only your organization can see this page.",
 };
 
 export function PublicEventPage({ data }: { data: EventPageData }) {

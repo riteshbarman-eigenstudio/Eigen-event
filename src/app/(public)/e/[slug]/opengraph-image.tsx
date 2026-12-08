@@ -1,3 +1,4 @@
+import { imageDataUrl } from "@/lib/events/image";
 import { loadPublicEvent } from "@/lib/events/page-data";
 import { formatEventDate } from "@/lib/events/time";
 import { ogSize, renderOg } from "@/lib/og";
@@ -15,6 +16,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     title: event.name,
     subtitle: `${formatEventDate(event.startsAt, event.timezone)} · ${event.city || "Online"}`,
     eyebrow: organizer,
-    image: event.thumbnailUrl ?? undefined,
+    image: event.thumbnailUrl ? await imageDataUrl(event.thumbnailUrl) : undefined,
   });
 }
