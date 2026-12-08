@@ -5,7 +5,7 @@ export function proxy(request: NextRequest) {
   return updateSession(request);
 }
 
-// Only pages that use the session. Marketing and public event pages work without Supabase.
+// Only pages that use the session.
 export const config = {
   matcher: [
     "/dashboard/:path*",
@@ -20,5 +20,7 @@ export const config = {
     "/invite/:path*",
     "/login",
     "/signup",
+    // Members preview drafts here, so their session is kept fresh.
+    "/e/:path*",
   ],
 };
